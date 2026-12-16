@@ -1,0 +1,7 @@
+<section id="demo"><div class="w"><div appReveal class="card rv">
+<h2>Making a slow claims API fast</h2>
+<p class="mute">At Vitraya I fixed slow queries, added indexes and added Redis caching. The buttons call my Spring Boot demo API with simulated data and show the measured time.</p>
+<div class="flow">@for (n of nodes; track n; let i = $index) {<div class="node" [class.on]="step()===i">{{n}}</div>}</div>
+<p class="big" aria-live="polite">{{result()}}</p>
+<button class="btn ghost" (click)="run(false)" [disabled]="busy()">Call without cache</button><button class="btn" (click)="run(true)" [disabled]="busy()">Call with cache</button>
+</div></div></section>
