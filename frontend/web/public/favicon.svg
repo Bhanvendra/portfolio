@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="bhanvendra.dev">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#030407" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" />
-  <path d="M16 22L26 32L16 42" fill="none" stroke="#7DD3FC" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-  <text x="31" y="42" fill="#F5F7FA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28" font-weight="700">B</text>
-  <circle cx="51" cy="14" r="4.5" fill="#3B82F6" />
+  <rect x="2" y="2" width="60" height="60" rx="8" fill="#F2F2EE" stroke="#0A0A0A" stroke-width="3" />
+  <path d="M16 22L26 32L16 42" fill="none" stroke="#FF4D1A" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter" />
+  <text x="31" y="42" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28" font-weight="700">B</text>
+  <rect x="46" y="10" width="8" height="8" fill="#FF4D1A" />
 </svg>

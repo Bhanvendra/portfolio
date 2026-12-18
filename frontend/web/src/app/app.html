@@ -1,13 +1,15 @@
-<div class="grain-overlay" aria-hidden="true"></div>
-<div class="cursor-spotlight" [style.background]="spotlightBg()" aria-hidden="true"></div>
+<div class="paper-grain" aria-hidden="true"></div>
 
 <div class="page-shell">
   <header class="site-header" [class.scrolled]="scrolled()">
     <div class="header-inner">
-      <a href="#top" class="brand-link">
-        <span class="status-dot" role="status" aria-label="Available for roles"></span>
-        <span class="mono-md">bhanvendra.dev</span>
-      </a>
+      <div class="brand-group">
+        <a href="#top" class="brand-link">
+          <span class="status-dot" role="status" aria-label="Available for roles"></span>
+          <span class="brand-name">Bhanvendra Singh</span>
+        </a>
+        <span class="brand-meta" aria-hidden="true">GURGAON, IN</span>
+      </div>
 
       <nav #primaryNav aria-label="Primary" class="primary-nav">
         <span
@@ -32,12 +34,11 @@
       <button
         type="button"
         class="cmd-trigger"
-        aria-label="Open command palette"
+        aria-label="Open navigation and command palette"
         (click)="openCommandPalette()"
       >
-        <app-icon name="search" [size]="16" />
-        <span class="cmd-trigger-label">Quick jump</span>
-        <kbd class="cmd-kbd">{{ shortcutHint() }}</kbd>
+        <span class="cmd-label-mobile">MENU</span>
+        <span class="cmd-label-desktop">{{ shortcutHint().toUpperCase() }}</span>
       </button>
     </div>
 

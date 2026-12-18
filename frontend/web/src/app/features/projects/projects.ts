@@ -28,7 +28,6 @@ export class Projects implements OnDestroy {
     { id: 'all', label: `All (${this.allProjects().length})` },
     { id: 'systems', label: 'Production Systems' },
     { id: 'backend', label: 'Backend & APIs' },
-    { id: 'frontend', label: 'Frontend & Mobile' },
     { id: 'tooling', label: 'Benchmarks & Tools' },
   ]);
 

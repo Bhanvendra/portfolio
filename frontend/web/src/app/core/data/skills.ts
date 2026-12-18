@@ -29,7 +29,6 @@ export const STACK_FILTERS = [
   'Airflow',
   'Hyperledger Fabric',
   'JavaScript',
-  'Kotlin',
   'ELK / Grafana',
 ] as const;
 
@@ -115,7 +114,7 @@ export const ROADWAY_STOPS: RoadwayStop[] = [
     icon: 'health_and_safety',
     title: 'Jan 2025 – Apr 2026 (Vitraya): Software Developer',
     summary:
-      'Built 50+ REST APIs & Spring Boot microservices, Kafka claim pipelines, 4 FastAPI/LLM engines, and ELK/Prometheus RCA for Star Health, Niva Bupa & ABHI.',
+      'Built 100+ REST APIs & Spring Boot microservices, Kafka claim pipelines, 4 FastAPI/LLM engines, and ELK/Prometheus RCA for Star Health, Niva Bupa & ABHI.',
     threshold: 0.506,
     cx: 358.3,
     cy: 745.5,
@@ -206,7 +205,7 @@ export const FALLBACK_PROJECTS: Project[] = [
     org: 'Vitraya Technologies · Star Health, Niva Bupa & ABHI',
     category: 'backend',
     categoryLabel: 'Backend & APIs',
-    metric: '50+ REST APIs',
+    metric: '100+ REST APIs',
     impactScore: 90,
     yearOrder: 4,
     summary:
@@ -214,7 +213,7 @@ export const FALLBACK_PROJECTS: Project[] = [
     stack: ['Java', 'Spring Boot', 'Kafka', 'MySQL'],
     pipeline: ['SSO / OTP Auth', 'Spring Boot APIs', 'Kafka Event Bus', 'MySQL Ledger'],
     highlights: [
-      'Built and maintained 50+ REST APIs and Spring Boot microservices with JUnit tests and CI/CD.',
+      'Built and maintained 100+ REST APIs and Spring Boot microservices with JUnit tests and CI/CD.',
       'Contributed to Kafka producers, consumers, and topics.',
       'Implemented OTP login, JWT, RBAC, and SSO for a hospital portal.',
     ],
@@ -283,68 +282,5 @@ export const FALLBACK_PROJECTS: Project[] = [
     ],
     ctaHref: '#experience',
     ctaLabel: 'View in Roadway',
-  },
-  {
-    id: 'playjs-library',
-    title: 'PlayJs Web Animation Library',
-    org: 'github.com/Bhanvendra/PlayJs',
-    category: 'frontend',
-    categoryLabel: 'Frontend & Mobile',
-    metric: 'DOM + SVG',
-    impactScore: 70,
-    yearOrder: 1,
-    summary:
-      'Lightweight JavaScript animation library with a declarative API for animating DOM elements, CSS properties, and SVGs on scroll visibility.',
-    stack: ['JavaScript'],
-    pipeline: ['play({ targets })', 'Visibility Observer', 'Easing Scheduler', 'DOM / SVG Transform'],
-    highlights: [
-      'Supports whenVisible, threshold, duration, and transform properties.',
-      'Zero-dependency JavaScript paired with playjs-docs.',
-      'Source available at github.com/Bhanvendra/PlayJs.',
-    ],
-    ctaHref: 'https://github.com/Bhanvendra/PlayJs',
-    ctaLabel: 'View on GitHub',
-  },
-  {
-    id: 'chores-app',
-    title: 'Chores Micro-Task App & Backend',
-    org: 'github.com/Bhanvendra/Chores',
-    category: 'frontend',
-    categoryLabel: 'Frontend & Mobile',
-    metric: 'Kotlin + Node API',
-    impactScore: 68,
-    yearOrder: 1,
-    summary:
-      'Location-aware Android application and Node.js backend connecting nearby users with local tasks and custom application Q&A.',
-    stack: ['Kotlin', 'JavaScript'],
-    pipeline: ['Kotlin Android App', 'REST API (:3000)', 'Task Matching', 'Application Q&A'],
-    highlights: [
-      'Built native Android client in Kotlin paired with Chores-backend.',
-      'Supports nearby task discovery and custom creator screening questions.',
-      'Source available at github.com/Bhanvendra/Chores.',
-    ],
-    ctaHref: 'https://github.com/Bhanvendra/Chores',
-    ctaLabel: 'View on GitHub',
-  },
-  {
-    id: 'writenow-blogs',
-    title: 'writeNow No-Code Blog Builder',
-    org: 'github.com/Bhanvendra/writeNow',
-    category: 'frontend',
-    categoryLabel: 'Frontend & Mobile',
-    metric: 'Rich Editor',
-    impactScore: 65,
-    yearOrder: 1,
-    summary:
-      'Web platform enabling non-technical authors to create and publish blogs without programming, powered by a built-in text editor.',
-    stack: ['JavaScript'],
-    pipeline: ['Built-in Text Editor', 'Client State', 'Template Renderer', 'Published Blog'],
-    highlights: [
-      'Intuitive in-browser editor for formatting and publishing posts with zero code.',
-      'Built in vanilla JavaScript with instant preview.',
-      'Source available at github.com/Bhanvendra/writeNow.',
-    ],
-    ctaHref: 'https://github.com/Bhanvendra/writeNow',
-    ctaLabel: 'View on GitHub',
   },
 ];

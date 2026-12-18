@@ -1,69 +1,74 @@
-<section class="hero-backdrop">
-  <div class="container hero-section">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="hero-status-pill hero-enter" style="--d:0ms">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>SYS.ONLINE · 28.46°N 77.03°E · IST {{ istTime() || '—' }}</span>
-        </div>
-
-        <div class="hero-heading-group">
-          <h1 class="hero-title">
-            <span class="hero-mask"><span class="hero-enter-line" style="--d:70ms">Bhanvendra</span></span>
-            <span class="hero-mask"><span class="hero-stroke-name hero-enter-line" style="--d:140ms">Singh</span></span>
-          </h1>
-          <p class="hero-bio hero-enter" style="--d:210ms">
-            Software developer in Gurgaon (open to relocate). I architect low-latency backend services, Kafka event pipelines, and distributed systems with Java, Spring Boot, Python, and SQL.
-          </p>
-        </div>
-
-        <div class="hero-actions hero-enter" style="--d:270ms">
-          <div class="hero-cta-row">
-            <a href="#demo" class="btn btn-primary btn-shine">
-              <app-icon name="bolt" [size]="18" />
-              <span>Explore live trace</span>
-            </a>
-            <a
-              href="https://github.com/Bhanvendra"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-secondary"
-            >
-              <span>View GitHub</span>
-              <app-icon name="north_east" [size]="16" />
-            </a>
-          </div>
-          <div class="hero-sublinks">
-            <a href="#experience" class="btn btn-ghost">
-              <span>Experience</span>
-              <app-icon name="south" [size]="16" />
-            </a>
-            <a
-              href="resume.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-ghost"
-            >
-              <app-icon name="description" [size]="16" />
-              <span>Resume</span>
-            </a>
-          </div>
-        </div>
+<section class="hero-swiss">
+  <div class="hero-split">
+    <div class="hero-col-left">
+      <div class="hero-eyebrow-row hero-enter" style="--d:0ms">
+        <span>ENGINEER // ARCHITECTURE</span>
+        <span class="swiss-crosshair" aria-hidden="true">⌖</span>
+        @if (istTime()) {
+          <span class="eyebrow-clock">IST {{ istTime() }}</span>
+        }
       </div>
 
-      <div class="hero-enter" style="--d:160ms">
-        <app-topology-canvas />
+      <h1 class="hero-title">
+        <span class="hero-mask"><span class="hero-enter-line" style="--d:60ms">BHANVENDRA</span></span>
+        <span class="hero-mask"><span class="hero-stroke-name hero-enter-line" style="--d:130ms">SINGH</span></span>
+      </h1>
+
+      <p class="hero-bio hero-enter" style="--d:200ms">
+        Backend &amp; distributed systems engineer building low-latency Java, Spring Boot, Kafka, and SQL architecture. Open to relocate.
+      </p>
+
+      <div class="hero-actions hero-enter" style="--d:260ms">
+        <div class="hero-cta-row">
+          <a href="#demo" class="btn btn-primary">
+            <span>EXPLORE TRACE</span>
+            <app-icon name="arrow_forward" [size]="15" />
+          </a>
+          <a
+            href="resume.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            <span>RESUME / PDF</span>
+          </a>
+        </div>
+        <div class="hero-sublinks">
+          <a
+            href="https://github.com/Bhanvendra"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost"
+          >
+            <span>GITHUB</span>
+            <app-icon name="north_east" [size]="14" />
+          </a>
+          <a href="#experience" class="btn btn-ghost">
+            <span>EXPERIENCE</span>
+            <app-icon name="south" [size]="14" />
+          </a>
+        </div>
       </div>
     </div>
 
-    <div class="impact-strip hero-enter" style="--d:320ms" aria-label="Engineering impact highlights">
-      @for (metric of metrics; track metric.label) {
-        <div class="impact-item">
-          <span class="impact-value">{{ metric.value }}</span>
-          <span class="impact-label">{{ metric.label }}</span>
-        </div>
-      }
+    <div class="hero-col-right">
+      <div class="hero-enter hw-mount" style="--d:150ms">
+        <app-hardware-bench />
+      </div>
+      <div class="hero-reg-mark" aria-hidden="true">
+        <span>28.4595° N · 77.0266° E</span>
+        <span class="swiss-crosshair">⌖</span>
+      </div>
     </div>
+  </div>
+
+  <div class="impact-strip hero-enter" style="--d:310ms" aria-label="Engineering impact highlights">
+    @for (metric of metrics; track metric.label) {
+      <div class="impact-item">
+        <span class="impact-value">{{ metric.value }}</span>
+        <span class="impact-label">{{ metric.label }}</span>
+      </div>
+    }
   </div>
 </section>
 
@@ -71,14 +76,14 @@
   <div class="marquee-track">
     <div class="marquee-group">
       @for (tech of marqueeItems; track tech) {
-        <span>{{ tech }}</span>
-        <span class="marquee-sep" aria-hidden="true">//</span>
+        <span>{{ tech.toUpperCase() }}</span>
+        <span class="marquee-sep" aria-hidden="true">■</span>
       }
     </div>
     <div class="marquee-group" aria-hidden="true">
       @for (tech of marqueeItems; track tech) {
-        <span>{{ tech }}</span>
-        <span class="marquee-sep">//</span>
+        <span>{{ tech.toUpperCase() }}</span>
+        <span class="marquee-sep">■</span>
       }
     </div>
   </div>

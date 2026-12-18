@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { MARQUEE_STACK } from '../../core/data/skills';
 import { Icon } from '../../shared/icon';
-import { TopologyCanvas } from './topology-canvas';
+import { HardwareBench } from './hardware-bench';
 
 interface ImpactMetric {
   value: string;
@@ -9,15 +9,15 @@ interface ImpactMetric {
 }
 
 const IMPACT_METRICS: ImpactMetric[] = [
-  { value: '96%', label: 'API latency cut (26s → 1s)' },
-  { value: '50+', label: 'Production REST APIs' },
-  { value: '100+', label: 'Incidents RCA’d' },
-  { value: '4', label: 'FastAPI / LLM engines' },
+  { value: '96%', label: 'LATENCY CUT' },
+  { value: '100+', label: 'REST APIS BUILT' },
+  { value: '100+', label: 'INCIDENTS RCA' },
+  { value: '04', label: 'FASTAPI / LLM ENGINES' },
 ];
 
 @Component({
   selector: 'app-hero',
-  imports: [Icon, TopologyCanvas],
+  imports: [Icon, HardwareBench],
   templateUrl: './hero.html',
 })
 export class Hero implements OnInit, OnDestroy {

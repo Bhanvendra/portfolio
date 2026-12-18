@@ -35,33 +35,53 @@ describe('App', () => {
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-link')?.textContent).toContain('bhanvendra.dev');
-    expect(compiled.querySelector('h1')?.textContent).toContain('Bhanvendra');
-    expect(compiled.querySelector('h1')?.textContent).toContain('Singh');
+    expect(compiled.querySelector('.brand-link')?.textContent).toContain('Bhanvendra Singh');
+    expect(compiled.querySelector('h1')?.textContent).toContain('BHANVENDRA');
+    expect(compiled.querySelector('h1')?.textContent).toContain('SINGH');
     expect(compiled.querySelector('#skills')?.textContent).toContain('Java (8, 11, 21)');
     expect(compiled.querySelector('a[href="resume.html"]')).toBeTruthy();
-    expect(compiled.querySelectorAll('.project-card').length).toBe(10);
+    expect(compiled.querySelectorAll('.project-card').length).toBe(7);
     expect(compiled.querySelector('.stats-pill')?.textContent).toContain(String(STACK_FILTERS.length));
   });
 
-  it('should switch interactive topology nodes and demo trace/diff views', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    flushInitialProjects();
+  it('should toggle HardwareBench switch, probe API, and switch demo diff view', async () => {
+    const origMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: () => ({ matches: true, media: '', addEventListener: () => {}, removeEventListener: () => {} }),
+    });
 
-    const nodes = Array.from(fixture.nativeElement.querySelectorAll('.topo-node')) as HTMLButtonElement[];
-    expect(nodes.length).toBe(6);
+    try {
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      flushInitialProjects();
 
-    const kafkaNode = nodes.find((n) => n.textContent?.includes('KAFKA'));
-    kafkaNode?.click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.topology-readout')?.textContent).toContain('KAFKA');
-    expect(fixture.nativeElement.querySelector('.topology-readout')?.textContent).toContain('Event Mesh');
+      const bench = fixture.nativeElement.querySelector('app-hardware-bench') as HTMLElement;
+      expect(bench.textContent).toContain('CLAIMS_API_LATENCY_BENCH');
+      expect(bench.textContent).toContain('0,940');
+      expect(bench.textContent).toContain('CACHE.HIT');
 
-    const diffTab = fixture.nativeElement.querySelector('#tab-diff') as HTMLButtonElement;
-    diffTab.click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#panel-diff')?.textContent).toContain('CREATE INDEX');
+      const toggle = bench.querySelector('.hw-switch') as HTMLButtonElement;
+      expect(toggle.getAttribute('aria-checked')).toBe('true');
+
+      toggle.click();
+      fixture.detectChanges();
+      expect(toggle.getAttribute('aria-checked')).toBe('false');
+      expect(bench.textContent).toContain('26,140');
+      expect(bench.textContent).toContain('CACHE.MISS');
+
+      httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=false`).flush({ id: 101, status: 'APPROVED' });
+      await flushTicks();
+      fixture.detectChanges();
+      expect(bench.querySelector('.hw-live-line')?.textContent).toContain('LIVE.API // APPROVED');
+
+      const diffTab = fixture.nativeElement.querySelector('#tab-diff') as HTMLButtonElement;
+      diffTab.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#panel-diff')?.textContent).toContain('CREATE INDEX');
+    } finally {
+      Object.defineProperty(window, 'matchMedia', { configurable: true, value: origMatchMedia });
+    }
   });
 
   it('should open, filter, and close command palette safely on Enter over ESC button', async () => {

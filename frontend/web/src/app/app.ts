@@ -7,7 +7,6 @@ import { Hero } from './features/hero/hero';
 import { Projects } from './features/projects/projects';
 import { Skills } from './features/skills/skills';
 import { CommandAction, CommandPalette } from './shared/command-palette';
-import { Icon } from './shared/icon';
 
 interface NavLink {
   id: string;
@@ -15,22 +14,21 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { id: 'demo', label: 'Live demo' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'demo', label: 'TRACE' },
+  { id: 'experience', label: 'EXPERIENCE' },
+  { id: 'projects', label: 'SYSTEMS' },
+  { id: 'skills', label: 'SKILLS' },
+  { id: 'contact', label: 'CONTACT' },
 ];
 
 @Component({
   selector: 'app-root',
-  imports: [Hero, Demo, Experience, Projects, Skills, Education, Contact, CommandPalette, Icon],
+  imports: [Hero, Demo, Experience, Projects, Skills, Education, Contact, CommandPalette],
   templateUrl: './app.html',
 })
 export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly navLinks = NAV_LINKS;
   readonly progress = signal(0);
-  readonly spotlightBg = signal('');
   readonly cmdOpen = signal(false);
   readonly activeSection = signal<string>('');
   readonly shortcutHint = signal('Cmd+K');
@@ -78,14 +76,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   @HostListener('window:resize')
   onResize(): void {
     this.updateNavPill(this.activeSection());
-  }
-
-  @HostListener('window:pointermove', ['$event'])
-  onPointerMove(event: PointerEvent): void {
-    if (this.reducedMotion || event.pointerType === 'touch') return;
-    this.spotlightBg.set(
-      `radial-gradient(620px circle at ${event.clientX}px ${event.clientY}px, rgba(59, 130, 246, 0.10), rgba(125, 211, 252, 0.04) 40%, transparent 70%)`,
-    );
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() => this.updateNavPill(this.activeSection()));
+    }
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -165,7 +158,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     this.progress.set(Number(ratio.toFixed(4)));
-    this.scrolled.set(window.scrollY >= 48);
+    this.scrolled.set(window.scrollY >= 24);
     if (window.scrollY < 160) {
       this.activeSection.set('');
     } else if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {

@@ -10,9 +10,9 @@ class ProjectServiceTest {
     private final ProjectService service = new ProjectService();
 
     @Test
-    void returnsAllTenUniqueProjects() {
+    void returnsAllSevenUniqueProjects() {
         var projects = service.findAll();
-        assertEquals(10, projects.size());
+        assertEquals(7, projects.size());
         Set<String> ids = new HashSet<>();
         for (var project : projects) {
             assertTrue(ids.add(project.id()), "Duplicate project id: " + project.id());

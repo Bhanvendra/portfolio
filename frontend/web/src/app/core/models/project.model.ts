@@ -1,4 +1,4 @@
-export type ProjectCategory = 'all' | 'systems' | 'backend' | 'frontend' | 'tooling';
+export type ProjectCategory = 'all' | 'systems' | 'backend' | 'tooling';
 
 export interface Project {
   id: string;

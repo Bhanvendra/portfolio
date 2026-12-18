@@ -27,7 +27,7 @@ const COMMANDS: CommandItem[] = [
   { action: 'cached', label: 'Run cached API trace (940 ms)', tag: 'Demo', keywords: 'redis cache fast hit latency demo', tone: 'accent' },
   { action: 'uncached', label: 'Run uncached baseline (26,140 ms)', tag: 'Demo', keywords: 'slow miss mysql baseline demo', tone: 'warn' },
   { action: 'experience', label: 'Jump to Experience Roadway', tag: 'Section', keywords: 'cryotrack vitraya jiit career timeline', tone: 'muted' },
-  { action: 'projects', label: 'Jump to Projects & Stack Explorer', tag: 'Section', keywords: 'github repos kafka airflow playjs chores', tone: 'muted' },
+  { action: 'projects', label: 'Jump to Projects & Stack Explorer', tag: 'Section', keywords: 'github repos kafka airflow fastapi django', tone: 'muted' },
   { action: 'skills', label: 'Jump to Technical Skills', tag: 'Section', keywords: 'java python spring sql docker aws', tone: 'muted' },
   { action: 'education', label: 'Jump to Education & Certifications', tag: 'Section', keywords: 'jiit noida degree udemy ibm', tone: 'muted' },
   { action: 'contact', label: 'Jump to Contact', tag: 'Section', keywords: 'email linkedin github hire relocate', tone: 'muted' },
