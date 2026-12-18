@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bhanvendra Singh — Resume</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    :root {
+      --bg: #f4fbf4;
+      --paper: #ffffff;
+      --ink: #161d19;
+      --mute: #3c4a42;
+      --accent: #006c4b;
+      --border: #bbcac0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      padding: 24px 16px 48px;
+    }
+    .toolbar {
+      max-width: 820px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar a,
+    .toolbar button {
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 1;
+      padding: 10px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .toolbar a {
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      background: #fff;
+    }
+    .toolbar button {
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 40px 44px;
+    }
+    header {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 28px; letter-spacing: -0.4px; margin-bottom: 2px; }
+    .role { font-weight: 600; color: var(--accent); font-size: 15px; }
+    .meta { color: var(--mute); font-size: 13px; margin-top: 4px; }
+    .meta a { color: var(--accent); text-decoration: none; }
+    section { margin-top: 16px; }
+    h2 {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .skills p { margin-bottom: 4px; }
+    .entry { margin-bottom: 12px; }
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .entry-title { font-weight: 700; font-size: 14px; }
+    .entry-date { color: var(--mute); font-size: 13px; }
+    .entry-sub { color: var(--mute); font-size: 13px; margin-bottom: 4px; }
+    ul { padding-left: 18px; }
+    li { margin-bottom: 3px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      main { padding: 24px 20px; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      main { border: 0; border-radius: 0; padding: 0; max-width: none; }
+      a { color: var(--ink); }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="./">&larr; Back to Portfolio</a>
+    <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <main>
+    <header>
+      <h1>Bhanvendra Singh</h1>
+      <div class="role">Software Developer</div>
+      <div class="meta">Gurgaon, India | Open to relocate</div>
+      <!-- Add your phone number here if you want it publicly visible on this web copy -->
+      <div class="meta">
+        <a href="mailto:Bhanvendra1803@gmail.com">Bhanvendra1803@gmail.com</a> |
+        <a href="https://linkedin.com/in/bhanvendra-singh">linkedin.com/in/bhanvendra-singh</a> |
+        <a href="https://github.com/Bhanvendra">github.com/Bhanvendra</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p>Software developer with about 2 years of experience in Java, Python, SQL, and Spring Boot. Looking for backend and data engineering roles.</p>
+    </section>
+
+    <section class="skills">
+      <h2>Technical Skills</h2>
+      <p><strong>Languages:</strong> Java (8, 11, 21), Python, SQL, JavaScript</p>
+      <p><strong>Backend:</strong> Spring Boot, Spring MVC, Spring Data JPA, Spring Security, Hibernate/JPA</p>
+      <p><strong>APIs:</strong> REST APIs, Microservices, FastAPI</p>
+      <p><strong>Data:</strong> MySQL, SQL Query Optimization, Redis, Apache Kafka, PostgreSQL, Airflow</p>
+      <p><strong>Analysis:</strong> SQL queries, log analysis, root cause analysis</p>
+      <p><strong>Cloud &amp; Tools:</strong> AWS (EC2, S3, RDS), Docker, Jenkins, Git, Maven, ELK Stack, Prometheus, Grafana</p>
+      <p><strong>Fundamentals:</strong> Core Java (Collections, Multithreading, Exception Handling), DSA, OOP, DBMS</p>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">CryoTrack — Software Developer</span>
+          <span class="entry-date">May 2026 – Present</span>
+        </div>
+        <div class="entry-sub">Startup, Gurgaon, India | <a href="https://cryotrack.in">cryotrack.in</a></div>
+        <ul>
+          <li>Developed Java and JavaScript backend features for a shipment-tracking platform.</li>
+          <li>Wrote Hyperledger Fabric chaincode for asset creation, checkpoint logging, and liability transfer.</li>
+          <li>Helped build secured APIs (JWT, OAuth 2.0) for mobile app and ERP integration.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Vitraya Technologies — Software Developer</span>
+          <span class="entry-date">Jan 2025 – Apr 2026</span>
+        </div>
+        <div class="entry-sub">Claims platform for Star Health, Niva Bupa, and ABHI | Delhi, India</div>
+        <ul>
+          <li>Reduced a claims API response time from 26s to 1s (96%) by fixing slow queries and adding composite indexes and Redis caching.</li>
+          <li>Built and maintained 50+ REST APIs and Spring Boot microservices, with JUnit tests and CI/CD.</li>
+          <li>Implemented OTP login and worked on JWT, RBAC, and SSO (Spring Security) for a hospital portal.</li>
+          <li>Contributed to Kafka producers, consumers, and topics for claim processing.</li>
+          <li>Analyzed logs and metrics from 100+ production incidents using ELK, Prometheus, and Grafana.</li>
+          <li>Contributed to the APIs and testing of four in-house FastAPI/LLM engines.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Claims Data Pipeline — Python, Kafka, PostgreSQL, Airflow</span>
+          <span class="entry-date"><a href="https://github.com/Bhanvendra/claims-data-pipeline">github.com/Bhanvendra/claims-data-pipeline</a></span>
+        </div>
+        <ul><li>End-to-end streaming and batch pipeline for health-insurance claim events with DLQ validation and SQL marts.</li></ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Mock Insurer — Java, Spring Boot</span>
+          <span class="entry-date"><a href="https://github.com/Bhanvendra/mock-insurer">github.com/Bhanvendra/mock-insurer</a></span>
+        </div>
+        <ul><li>Simulates insurer APIs for claims workflow testing.</li></ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Load Tester — Python, Django, React</span>
+          <span class="entry-date"><a href="https://github.com/Bhanvendra/Load_Tester">github.com/Bhanvendra/Load_Tester</a></span>
+        </div>
+        <ul><li>Web app to create test cases for API load testing.</li></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <span class="entry-title">Jaypee Institute of Information Technology, Noida</span>
+          <span class="entry-date">2020 – 2025</span>
+        </div>
+        <div class="entry-sub">Integrated B.Tech + M.Tech, Electronics and Communication Engineering</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Certifications</h2>
+      <ul>
+        <li>Data Structures and Algorithms, Udemy (2023)</li>
+        <li>Python for Data Science, IBM (2023)</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

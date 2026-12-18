@@ -1,0 +1,25 @@
+<section id="education" class="container section-block" appReveal>
+  <div class="edu-grid">
+    <article class="edu-card">
+      <span class="edu-label">Education · 2020 – 2025</span>
+      <h2 class="edu-title">Jaypee Institute of Information Technology, Noida</h2>
+      <p class="edu-desc">
+        Integrated B.Tech + M.Tech in Electronics and Communication Engineering. Core foundations in Data Structures &amp; Algorithms, OOP, DBMS, and Distributed Systems.
+      </p>
+    </article>
+
+    <article class="edu-card cert-card">
+      <span class="edu-label muted">Certifications</span>
+      <ul class="cert-list">
+        @for (cert of certifications; track cert) {
+          <li class="cert-item">
+            <span class="cert-icon">
+              <app-icon name="verified" [size]="18" />
+            </span>
+            <span>{{ cert }}</span>
+          </li>
+        }
+      </ul>
+    </article>
+  </div>
+</section>

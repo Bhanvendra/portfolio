@@ -1,0 +1,55 @@
+<footer id="contact" class="site-footer" appReveal>
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="container footer-finale">
+    <span class="footer-eyebrow mono-sm">
+      <span class="status-dot" aria-hidden="true"></span>
+      Open to backend &amp; data engineering roles · Gurgaon / Relocate
+    </span>
+
+    <h2 class="footer-display">Let’s build something fast.</h2>
+    <p class="footer-sub">
+      Low-latency APIs, resilient Kafka pipelines, and clean distributed systems. Let’s talk.
+    </p>
+
+    <div class="footer-cta-row">
+      <a [href]="'mailto:' + email" class="btn btn-primary btn-shine">
+        <app-icon name="mail" [size]="18" />
+        <span>Email me</span>
+      </a>
+      <button
+        type="button"
+        class="btn btn-surface"
+        [class.btn-copied]="copyState() === 'copied'"
+        (click)="copyEmail()"
+      >
+        <app-icon [name]="copyState() === 'copied' ? 'check' : 'content_copy'" [size]="16" />
+        <span>{{ copyState() === 'copied' ? 'Copied!' : copyState() === 'failed' ? 'Copy failed' : 'Copy email' }}</span>
+      </button>
+      <span class="sr-only" aria-live="polite">{{ copyMessage() }}</span>
+    </div>
+
+    <div class="footer-links-row">
+      <a href="resume.html" target="_blank" rel="noopener noreferrer" class="footer-link">
+        <app-icon name="description" [size]="15" />
+        <span>Resume</span>
+      </a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a href="https://linkedin.com/in/bhanvendra-singh" target="_blank" rel="noopener noreferrer" class="footer-link">
+        <span>LinkedIn</span>
+        <app-icon name="north_east" [size]="14" />
+      </a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a href="https://github.com/Bhanvendra" target="_blank" rel="noopener noreferrer" class="footer-link">
+        <span>GitHub</span>
+        <app-icon name="north_east" [size]="14" />
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-colophon">
+    <div class="container colophon-inner">
+      <span class="mono-sm">© 2026 Bhanvendra Singh · 28.46°N 77.03°E</span>
+      <span class="mono-sm">Angular 22 · Spring Boot 4 · Void Mission Control</span>
+    </div>
+  </div>
+</footer>

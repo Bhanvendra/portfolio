@@ -1,0 +1,65 @@
+<div class="grain-overlay" aria-hidden="true"></div>
+<div class="cursor-spotlight" [style.background]="spotlightBg()" aria-hidden="true"></div>
+
+<div class="page-shell">
+  <header class="site-header" [class.scrolled]="scrolled()">
+    <div class="header-inner">
+      <a href="#top" class="brand-link">
+        <span class="status-dot" role="status" aria-label="Available for roles"></span>
+        <span class="mono-md">bhanvendra.dev</span>
+      </a>
+
+      <nav #primaryNav aria-label="Primary" class="primary-nav">
+        <span
+          class="nav-active-pill"
+          [class.visible]="pillVisible()"
+          [style.width.px]="pillWidth()"
+          [style.transform]="'translateX(' + pillLeft() + 'px)'"
+          aria-hidden="true"
+        ></span>
+        @for (link of navLinks; track link.id) {
+          <a
+            [href]="'#' + link.id"
+            class="nav-link"
+            [class.active]="activeSection() === link.id"
+            [attr.aria-current]="activeSection() === link.id ? 'true' : null"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      <button
+        type="button"
+        class="cmd-trigger"
+        aria-label="Open command palette"
+        (click)="openCommandPalette()"
+      >
+        <app-icon name="search" [size]="16" />
+        <span class="cmd-trigger-label">Quick jump</span>
+        <kbd class="cmd-kbd">{{ shortcutHint() }}</kbd>
+      </button>
+    </div>
+
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar" [style.transform]="'scaleX(' + progress() + ')'"></div>
+    </div>
+  </header>
+
+  <main id="top" class="page-main">
+    <app-hero />
+    <app-demo />
+    <app-experience />
+    <app-projects />
+    <app-skills />
+    <app-education />
+  </main>
+
+  <app-contact />
+</div>
+
+<app-command-palette
+  [open]="cmdOpen()"
+  (closed)="closeCommandPalette()"
+  (actionSelected)="handleCommand($event)"
+/>

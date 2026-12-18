@@ -20,7 +20,7 @@ public class ClaimService {
                 .orElseThrow(() -> new ClaimNotFoundException(id));
     }
 
-    @Cacheable("claims")
+    @Cacheable(cacheNames = "claims", sync = true)
     public ClaimResponse findCachedClaim(long id) {
         return findClaim(id);
     }
