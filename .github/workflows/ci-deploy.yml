@@ -17,7 +17,7 @@ concurrency:
 
 env:
   # Change to /portfolio/ if deploying as a GitHub project page instead of user site / custom domain.
-  BASE_HREF: /
+  BASE_HREF: /portfolio/
 
 jobs:
   backend-test:
