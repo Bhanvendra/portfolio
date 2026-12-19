@@ -2735,8 +2735,6 @@ html.exp-layout .swiss-grid-bg {
 /* Responsive Breakpoints */
 @media (min-width: 640px) {
   :root { --page-px: 24px; }
-  .brand-loc,
-  .tool-lbl { display: inline; }
   .filter-top-row { flex-direction: row; align-items: center; }
   .sort-select { width: auto; min-width: 220px; }
   .metric-bar-3 { grid-template-columns: repeat(3, 1fr); }
@@ -2752,6 +2750,7 @@ html.exp-layout .swiss-grid-bg {
   .section-head-row { flex-direction: row; align-items: flex-end; justify-content: space-between; }
   .primary-nav,
   .context-label { display: flex; }
+  .primary-nav { gap: 12px; }
   .trace-row { grid-template-columns: 180px 1fr 120px; gap: 16px; }
   .trace-ms { text-align: right; }
   .diff-grid,
@@ -2774,6 +2773,8 @@ html.exp-layout .swiss-grid-bg {
 }
 
 @media (min-width: 1024px) {
+  .tool-lbl { display: inline; }
+  .primary-nav { gap: 18px; }
   .hero-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
   html.exp-layout #hero-copy { order: 2; }
   html.exp-layout #hero-bench { order: 1; }
@@ -2805,6 +2806,10 @@ html.exp-layout .swiss-grid-bg {
   .skills-search-wrap { width: 290px; flex: 0 0 290px; }
   .skills-split { grid-template-columns: 7fr 5fr; }
   .skill-inspector { position: sticky; top: 88px; }
+}
+
+@media (min-width: 1120px) {
+  .brand-loc { display: inline; }
 }
 
 /* Reduced Motion */

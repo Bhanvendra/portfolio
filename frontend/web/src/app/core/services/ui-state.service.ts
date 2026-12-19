@@ -54,9 +54,9 @@ export class UiStateService {
   private readInitialDark(): boolean {
     try {
       const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_KEY) : null;
-      return saved === 'light' ? false : true;
+      return saved === 'dark';
     } catch {
-      return true;
+      return false;
     }
   }
 

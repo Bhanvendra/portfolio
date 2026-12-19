@@ -12,7 +12,7 @@ describe('Three-Page Swiss Portfolio App', () => {
 
   beforeEach(async () => {
     localStorage.clear();
-    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('dark');
     document.documentElement.classList.remove('exp-layout');
 
     await TestBed.configureTestingModule({
@@ -37,7 +37,7 @@ describe('Three-Page Swiss Portfolio App', () => {
 
   const flushTicks = () => new Promise<void>((r) => setTimeout(r, 0));
 
-  it('should default to Dark Mode, render Page 1 with 7 systems, and persist Light Mode toggle', async () => {
+  it('should default to Light Mode, render Page 1 with 7 systems, and persist Dark Mode toggle', async () => {
     const fixture = TestBed.createComponent(App);
     await router.navigateByUrl('/');
     fixture.detectChanges();
@@ -45,7 +45,7 @@ describe('Three-Page Swiss Portfolio App', () => {
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(el.querySelector('.brand-name')?.textContent).toContain('Bhanvendra Singh');
     expect(el.querySelector('h1')?.textContent).toContain('BHANVENDRA');
     expect(el.querySelectorAll('.system-card').length).toBe(7);
@@ -53,8 +53,8 @@ describe('Three-Page Swiss Portfolio App', () => {
     const themeBtn = el.querySelector('.theme-btn') as HTMLButtonElement;
     themeBtn.click();
     fixture.detectChanges();
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(localStorage.getItem('swiss-theme')).toBe('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('swiss-theme')).toBe('dark');
   });
 
   it('should toggle EXP layout, Live Bench switch, and Hiring Lens', async () => {
