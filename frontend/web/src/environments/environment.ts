@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'https://portfolio-cweo.onrender.com/api',
+  apiUrl: 'https://portfolio-cweo.onrender.com',
 };
