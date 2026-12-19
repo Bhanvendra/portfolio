@@ -1,98 +1,86 @@
-<section id="experience" class="container section-block" appReveal>
+<section id="experience" class="container section-block section-border">
   <div class="section-stack">
     <div class="section-head-row">
       <div class="section-head">
         <h2 class="section-title"><span class="prompt-prefix" aria-hidden="true">//</span>EXPERIENCE ROADWAY</h2>
         <p class="section-desc">
-          Scroll or move your cursor down the grid to trace the line from college in 2020 through each year to my current role at CryoTrack.
+          Scroll or move your cursor down the grid to trace the line from college in 2020 to my current role at CryoTrack.
         </p>
       </div>
       <div class="roadway-meta">
-        <span class="year-pill">{{ activeYear }}</span>
-        <span class="roadway-progress-text">{{ progressLabel }}</span>
+        <span class="roadway-year-pill">{{ activeYear() }}</span>
+        <span class="roadway-progress-label">Trace progress · {{ progressPct() }}%</span>
       </div>
     </div>
 
     <div
       #roadwayZone
-      class="roadway-zone specular-card"
+      class="roadway-zone swiss-grid-bg"
       (pointermove)="onPointerMove($event)"
+      (touchmove)="onTouchMove($event)"
     >
-      <div class="roadway-cursor-guide" [style.top]="cursorGuideTop" aria-hidden="true"></div>
+      <!-- Mobile Vertical Track -->
+      <div class="roadway-mobile-track" aria-hidden="true">
+        <div class="roadway-mobile-dash"></div>
+        <div class="roadway-mobile-fill" [style.transform]="'scaleY(' + ratio() + ')'"></div>
+        <div class="roadway-mobile-dot" [style.top]="mobileDotTop()"></div>
+      </div>
 
-      <svg viewBox="0 0 520 1240" preserveAspectRatio="none" class="roadway-svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="roadwayBeam" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#0A0A0A" stop-opacity="0.45" />
-            <stop offset="55%" stop-color="#0A0A0A" stop-opacity="0.88" />
-            <stop offset="100%" stop-color="#FF4D1A" stop-opacity="1" />
-          </linearGradient>
-          <filter id="beamGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <path class="svg-track-bg" [attr.d]="pathData" />
+      <!-- Desktop Winding SVG Path -->
+      <svg viewBox="0 0 520 1120" preserveAspectRatio="none" class="roadway-svg" aria-hidden="true">
+        <path
+          [attr.d]="pathD"
+          fill="none"
+          class="roadway-track-bg"
+          stroke-width="2"
+          stroke-dasharray="6 8"
+          stroke-linecap="round"
+        ></path>
         <path
           #progressPath
-          class="svg-track-fill"
-          stroke="url(#roadwayBeam)"
-          [attr.d]="pathData"
-          [attr.stroke-dasharray]="pathLength()"
-          [attr.stroke-dashoffset]="dashOffset"
-        />
+          [attr.d]="pathD"
+          fill="none"
+          class="roadway-track-fg"
+          stroke-width="3"
+          stroke-linecap="round"
+          [style.stroke-dasharray]="pathLength()"
+          [style.stroke-dashoffset]="dashOffset()"
+        ></path>
 
-        @for (stop of stops; track stop.id) {
+        @for (node of nodePoints(); track node.step) {
           <circle
-            class="svg-waypoint-halo"
-            [class.active]="isCurrentStop(stop)"
-            [attr.cx]="stop.cx"
-            [attr.cy]="stop.cy"
-            r="16"
-          />
-          <circle
-            class="svg-waypoint"
-            [class.reached]="isReached(stop)"
-            [attr.cx]="stop.cx"
-            [attr.cy]="stop.cy"
-            [attr.r]="isCurrentStop(stop) ? 10 : 7"
-            (click)="jumpToStop(stop)"
-          />
+            [attr.cx]="node.cx"
+            [attr.cy]="node.cy"
+            [attr.r]="node.r"
+            class="roadway-node"
+            [class.is-upcoming]="isUpcoming(node.step)"
+            [class.is-active]="activeIdx() === node.step"
+            stroke-width="3"
+          ></circle>
         }
 
-        <g [attr.transform]="travelerTransform()" filter="url(#beamGlow)">
-          <circle r="20" class="traveler-pulse" />
-          <circle r="14" class="traveler-ring" />
-          <circle r="6.5" class="traveler-core" />
-        </g>
+        <circle [attr.cx]="tracerX()" [attr.cy]="tracerY()" r="13" fill="none" class="roadway-tracer-ring" stroke-width="1.5"></circle>
+        <circle [attr.cx]="tracerX()" [attr.cy]="tracerY()" r="5" class="roadway-tracer-dot"></circle>
       </svg>
 
       <div class="roadway-list">
-        @for (stop of stops; track stop.id) {
+        @for (stop of milestones; track stop.step) {
           <button
             type="button"
-            class="road-stop"
-            [class.reached]="isReached(stop)"
-            [class.is-active]="isCurrentStop(stop)"
-            (click)="jumpToStop(stop)"
-            (focus)="jumpToStop(stop)"
+            class="roadway-step"
+            [class.is-upcoming]="isUpcoming(stop.step)"
+            [class.is-active]="activeIdx() === stop.step"
+            [class.is-current]="stop.isCurrent"
+            [attr.aria-label]="stop.year + ' ' + stop.badge + ' ' + stop.title"
+            (click)="selectMilestone(stop.step)"
           >
-            <div [class]="'road-year-col pad-' + stop.id">
-              <span class="road-year" [class.current]="stop.isCurrent">{{ stop.year }}</span>
+            <div class="roadway-year-col" [class.pad-0]="stop.step === 0" [class.pad-1]="stop.step === 1" [class.pad-2]="stop.step === 2" [class.pad-3]="stop.step === 3">
+              <span class="roadway-year">{{ stop.year }}</span>
             </div>
-            <div class="road-detail-col">
-              <div class="road-badge" [class.current]="stop.isCurrent">
-                <span class="road-badge-icon">
-                  <app-icon [name]="stop.icon" [size]="18" />
-                </span>
-                <span>{{ stop.badge }}</span>
-              </div>
-              <h3 class="road-title">{{ stop.title }}</h3>
-              <p class="road-desc">{{ stop.summary }}</p>
+            <div class="roadway-detail">
+              <span class="roadway-badge" [class.current]="stop.isCurrent">{{ stop.badge }}</span>
+              <h3 class="roadway-title">{{ stop.title }}</h3>
+              <p class="roadway-summary">{{ stop.summary }}</p>
             </div>
           </button>
         }

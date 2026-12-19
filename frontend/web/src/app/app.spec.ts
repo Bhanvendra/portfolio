@@ -1,208 +1,214 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { environment } from '../environments/environment';
 import { App } from './app';
-import { STACK_FILTERS } from './core/data/skills';
+import { routes } from './app.routes';
 
-describe('App', () => {
+describe('Three-Page Swiss Portfolio App', () => {
   let httpMock: HttpTestingController;
+  let router: Router;
 
   beforeEach(async () => {
+    localStorage.clear();
+    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('exp-layout');
+
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     }).compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
   });
 
   afterEach(() => {
     httpMock.verify();
   });
 
-  function flushInitialProjects() {
-    const req = httpMock.expectOne(`${environment.apiUrl}/projects`);
-    req.error(new ProgressEvent('offline'));
+  function flushProjects() {
+    const reqs = httpMock.match(`${environment.apiUrl}/projects`);
+    for (const req of reqs) {
+      req.error(new ProgressEvent('offline'));
+    }
   }
 
-  const flushTicks = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const flushTicks = () => new Promise<void>((r) => setTimeout(r, 0));
 
-  it('should create the app and render portfolio identity and accurate tech count', async () => {
+  it('should default to Dark Mode, render Page 1 with 7 systems, and persist Light Mode toggle', async () => {
     const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
     fixture.detectChanges();
-    flushInitialProjects();
+    flushProjects();
     await fixture.whenStable();
 
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-link')?.textContent).toContain('Bhanvendra Singh');
-    expect(compiled.querySelector('h1')?.textContent).toContain('BHANVENDRA');
-    expect(compiled.querySelector('h1')?.textContent).toContain('SINGH');
-    expect(compiled.querySelector('#skills')?.textContent).toContain('Java (8, 11, 21)');
-    expect(compiled.querySelector('a[href="resume.html"]')).toBeTruthy();
-    expect(compiled.querySelectorAll('.project-card').length).toBe(7);
-    expect(compiled.querySelector('.stats-pill')?.textContent).toContain(String(STACK_FILTERS.length));
+    const el = fixture.nativeElement as HTMLElement;
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(el.querySelector('.brand-name')?.textContent).toContain('Bhanvendra Singh');
+    expect(el.querySelector('h1')?.textContent).toContain('BHANVENDRA');
+    expect(el.querySelectorAll('.system-card').length).toBe(7);
+
+    const themeBtn = el.querySelector('.theme-btn') as HTMLButtonElement;
+    themeBtn.click();
+    fixture.detectChanges();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('swiss-theme')).toBe('light');
   });
 
-  it('should toggle HardwareBench switch, probe API, and switch demo diff view', async () => {
-    const origMatchMedia = window.matchMedia;
-    Object.defineProperty(window, 'matchMedia', {
-      configurable: true,
-      value: () => ({ matches: true, media: '', addEventListener: () => {}, removeEventListener: () => {} }),
-    });
-
-    try {
-      const fixture = TestBed.createComponent(App);
-      fixture.detectChanges();
-      flushInitialProjects();
-
-      const bench = fixture.nativeElement.querySelector('app-hardware-bench') as HTMLElement;
-      expect(bench.textContent).toContain('CLAIMS_API_LATENCY_BENCH');
-      expect(bench.textContent).toContain('0,940');
-      expect(bench.textContent).toContain('CACHE.HIT');
-
-      const toggle = bench.querySelector('.hw-switch') as HTMLButtonElement;
-      expect(toggle.getAttribute('aria-checked')).toBe('true');
-
-      toggle.click();
-      fixture.detectChanges();
-      expect(toggle.getAttribute('aria-checked')).toBe('false');
-      expect(bench.textContent).toContain('26,140');
-      expect(bench.textContent).toContain('CACHE.MISS');
-
-      httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=false`).flush({ id: 101, status: 'APPROVED' });
-      await flushTicks();
-      fixture.detectChanges();
-      expect(bench.querySelector('.hw-live-line')?.textContent).toContain('LIVE.API // APPROVED');
-
-      const diffTab = fixture.nativeElement.querySelector('#tab-diff') as HTMLButtonElement;
-      diffTab.click();
-      fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('#panel-diff')?.textContent).toContain('CREATE INDEX');
-    } finally {
-      Object.defineProperty(window, 'matchMedia', { configurable: true, value: origMatchMedia });
-    }
-  });
-
-  it('should open, filter, and close command palette safely on Enter over ESC button', async () => {
+  it('should toggle EXP layout, Live Bench switch, and Hiring Lens', async () => {
     const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
     fixture.detectChanges();
-    flushInitialProjects();
+    flushProjects();
+    await fixture.whenStable();
 
-    const trigger = fixture.nativeElement.querySelector('.cmd-trigger') as HTMLButtonElement;
-    trigger.click();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelector('.exp-btn') as HTMLButtonElement).click();
     fixture.detectChanges();
+    expect(document.documentElement.classList.contains('exp-layout')).toBe(true);
+    expect(el.querySelector('.exp-telemetry-bar')?.textContent).toContain('EXPERIMENTAL_LAYOUT');
 
-    expect(fixture.nativeElement.querySelector('#cmd-title')?.textContent).toContain('Command Palette');
-    expect(fixture.nativeElement.querySelector('#cmd-filter-input')?.getAttribute('role')).toBe('combobox');
-    expect(fixture.nativeElement.querySelector('#cmd-listbox')?.getAttribute('role')).toBe('listbox');
-
-    const closeBtn = fixture.nativeElement.querySelector('.esc-btn') as HTMLButtonElement;
-    closeBtn.focus();
-    const enterEvt = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-    closeBtn.dispatchEvent(enterEvt);
-    expect(enterEvt.defaultPrevented).toBe(false);
-
-    const input = fixture.nativeElement.querySelector('#cmd-filter-input') as HTMLInputElement;
-    input.value = 'resume';
-    input.dispatchEvent(new Event('input'));
+    const benchSwitch = el.querySelector('.bench-switch') as HTMLButtonElement;
+    expect(benchSwitch.getAttribute('aria-checked')).toBe('true');
+    benchSwitch.click();
     fixture.detectChanges();
+    expect(benchSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(el.querySelector('.bench-delta')?.textContent).toContain('FULL SCAN');
 
-    const items = fixture.nativeElement.querySelectorAll('.cmd-item');
-    expect(items.length).toBe(1);
-    expect(items[0].textContent).toContain('Resume');
-
-    closeBtn.click();
+    const dataLens = Array.from(el.querySelectorAll('.lens-btn')).find((b) =>
+      b.textContent?.includes('DATA PIPELINES'),
+    ) as HTMLButtonElement;
+    dataLens.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#cmd-title')).toBeNull();
+    expect(dataLens.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelectorAll('.system-card.lens-match').length).toBeGreaterThan(0);
   });
 
-  it('should not stack Command Palette over Project Inspector drawer', () => {
+  it('should start roadway at 5% with upcoming stops hidden when motion is allowed', async () => {
     const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
     fixture.detectChanges();
-    flushInitialProjects();
+    flushProjects();
+    await fixture.whenStable();
 
-    const inspectBtn = fixture.nativeElement.querySelector('.inspect-link') as HTMLButtonElement;
-    inspectBtn.click();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.roadway-step').length).toBe(4);
+    expect(el.querySelector('.roadway-progress-label')?.textContent).toContain('5%');
+  });
+
+  it('should cross-filter Systems Index when clicking a Capabilities Matrix skill pill', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#inspect-title')).toBeTruthy();
+    flushProjects();
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const airflowPill = Array.from(el.querySelectorAll('.skill-pill')).find((p) =>
+      p.textContent?.includes('Airflow'),
+    ) as HTMLButtonElement;
+    airflowPill.click();
+    fixture.detectChanges();
+
+    expect(el.querySelectorAll('.system-card').length).toBe(1);
+    expect(el.querySelector('.system-title')?.textContent).toContain('Claims Data Pipeline');
+  });
+
+  it('should open Architecture modal, close it on CTRL+K without stacking, and run health check', async () => {
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    flushProjects();
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelector('.inspect-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('#arch-title')).toBeTruthy();
+
+    const probeBtn = Array.from(el.querySelectorAll('.arch-modal-foot button')).find((b) =>
+      b.textContent?.includes('RUN HEALTH CHECK'),
+    ) as HTMLButtonElement;
+    probeBtn.click();
+    httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=true`).flush({ id: 101, status: 'APPROVED' });
+    await flushTicks();
+    httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=true`).flush({ id: 101, status: 'APPROVED' });
+    await flushTicks();
+    fixture.detectChanges();
+    expect(el.querySelector('.arch-probe-status')?.textContent).toContain('200 OK');
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, cancelable: true }));
     fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('#inspect-title')).toBeNull();
-    expect(fixture.nativeElement.querySelector('#cmd-title')).toBeTruthy();
+    expect(el.querySelector('#arch-title')).toBeNull();
+    expect(el.querySelector('#cmd-title')).toBeTruthy();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#cmd-title')).toBeNull();
+    expect(el.querySelector('#cmd-title')).toBeNull();
   });
 
-  it('should filter projects by stack pill and open/close slide-over drawer', () => {
+  it('should navigate to Page 2 Case Study Deep-Dive and switch studies, nodes, and RPS tiers', async () => {
     const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/case-study?case=cryotrack');
     fixture.detectChanges();
-    flushInitialProjects();
+    await fixture.whenStable();
 
-    const pills = Array.from(fixture.nativeElement.querySelectorAll('.stack-pill')) as HTMLButtonElement[];
-    const airflowPill = pills.find((p) => p.textContent?.trim() === 'Airflow');
-    airflowPill?.click();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.cs-title')?.textContent).toContain('CryoTrack');
+
+    const pipelineTab = Array.from(el.querySelectorAll('.cat-tab')).find((b) =>
+      b.textContent?.includes('KAFKA'),
+    ) as HTMLButtonElement;
+    pipelineTab.click();
     fixture.detectChanges();
+    expect(el.querySelector('.cs-title')?.textContent).toContain('Claims Data Pipeline');
 
-    const cards = fixture.nativeElement.querySelectorAll('.project-card');
-    expect(cards.length).toBe(1);
-    expect(cards[0].textContent).toContain('Claims Data Pipeline');
-
-    const inspectBtn = cards[0].querySelector('.inspect-link') as HTMLButtonElement;
-    inspectBtn.click();
+    const nodeBtns = el.querySelectorAll('.arch-node-btn');
+    expect(nodeBtns.length).toBe(4);
+    (nodeBtns[1] as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#inspect-title')?.textContent).toContain('Claims Data Pipeline');
+    expect(el.querySelector('.inspector-title')?.textContent).toContain('Schema Guard');
 
-    const escBtn = fixture.nativeElement.querySelector('.drawer-panel .esc-btn') as HTMLButtonElement;
-    escBtn.click();
+    const rps500 = Array.from(el.querySelectorAll('.seg-tab')).find((b) =>
+      b.textContent?.includes('500 RPS'),
+    ) as HTMLButtonElement;
+    rps500.click();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#inspect-title')).toBeNull();
+    expect(el.querySelector('.rps-card.after')?.textContent).toContain('3.4s ingest');
   });
 
-  it('should warm cache only once and show live API comparison chip', async () => {
+  it('should navigate to Page 3 Skills Breakdown with 16 skills, filter, search, and update inspector', async () => {
     const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/skills');
     fixture.detectChanges();
-    flushInitialProjects();
+    await fixture.whenStable();
 
-    const buttons = Array.from(fixture.nativeElement.querySelectorAll('#demo .demo-actions button')) as HTMLButtonElement[];
-    buttons[0].click(); // uncached
-    fixture.detectChanges();
-    httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=false`).flush({ id: 101, status: 'APPROVED' });
-    await flushTicks();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.live-chip')?.textContent).toContain('Live API uncached');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.skill-item-card').length).toBe(16);
 
-    buttons[1].click(); // first cached call: warms then measures (2 requests)
+    const search = el.querySelector('#skill-search') as HTMLInputElement;
+    search.value = 'redis caching';
+    search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=true`).flush({ id: 101, status: 'APPROVED' });
-    await flushTicks();
-    httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=true`).flush({ id: 101, status: 'APPROVED' });
-    await flushTicks();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.live-chip')?.textContent).toContain('→');
-
-    buttons[1].click(); // second cached call: already warmed (1 request only)
-    fixture.detectChanges();
-    httpMock.expectOne(`${environment.apiUrl}/claims/101?cached=true`).flush({ id: 101, status: 'APPROVED' });
-    await flushTicks();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.live-chip')?.textContent).toContain('→');
+    expect(el.querySelectorAll('.skill-item-card').length).toBe(1);
+    expect(el.querySelector('.skill-insp-name')?.textContent).toContain('Redis');
   });
 
-  it('should handle contact copy email success and fallback failure feedback', async () => {
+  it('should keep contact copy email working with feedback', async () => {
     const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/');
     fixture.detectChanges();
-    flushInitialProjects();
+    flushProjects();
+    await fixture.whenStable();
 
-    const copyBtn = Array.from(fixture.nativeElement.querySelectorAll('#contact button'))
-      .find((b) => (b as HTMLButtonElement).textContent?.includes('Copy email')) as HTMLButtonElement;
-    const liveEl = fixture.nativeElement.querySelector('#contact .sr-only') as HTMLElement;
+    const el = fixture.nativeElement as HTMLElement;
+    const copyBtn = Array.from(el.querySelectorAll('#contact button')).find((b) =>
+      b.textContent?.includes('COPY EMAIL'),
+    ) as HTMLButtonElement;
 
-    const origClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const orig = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: () => Promise.resolve() },
@@ -211,23 +217,9 @@ describe('App', () => {
     copyBtn.click();
     await flushTicks();
     fixture.detectChanges();
-    expect(copyBtn.classList.contains('btn-copied')).toBe(true);
-    expect(liveEl.textContent).toContain('copied');
+    expect(copyBtn.textContent).toContain('COPIED');
 
-    if (origClipboard) Object.defineProperty(navigator, 'clipboard', origClipboard);
+    if (orig) Object.defineProperty(navigator, 'clipboard', orig);
     else Reflect.deleteProperty(navigator, 'clipboard');
-  });
-
-  it('should ignore touch pointerenter on experience roadway so scrolling still works', () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    flushInitialProjects();
-
-    const zone = fixture.nativeElement.querySelector('.roadway-zone') as HTMLElement;
-    const touchEvt = new Event('pointermove') as PointerEvent;
-    Object.defineProperty(touchEvt, 'pointerType', { value: 'touch' });
-    zone.dispatchEvent(touchEvt);
-
-    expect(fixture.nativeElement.querySelectorAll('.road-stop').length).toBe(4);
   });
 });

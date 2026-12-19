@@ -1,78 +1,152 @@
-<section class="hero-swiss">
-  <div class="hero-split">
-    <div class="hero-col-left">
-      <div class="hero-eyebrow-row hero-enter" style="--d:0ms">
-        <span>ENGINEER // ARCHITECTURE</span>
-        <span class="swiss-crosshair" aria-hidden="true">⌖</span>
-        @if (istTime()) {
-          <span class="eyebrow-clock">IST {{ istTime() }}</span>
-        }
-      </div>
+<section class="container hero-section">
+  <div class="hero-eyebrow-bar">
+    <div class="hero-eyebrow-meta">
+      <span>ENGINEER // ARCHITECTURE</span>
+      <span aria-hidden="true">·</span>
+      <span class="tabular">28.4595° N</span>
+    </div>
 
+    <div class="lens-group" role="group" aria-label="Hiring lens">
+      <span class="lens-label">HIRING LENS:</span>
+      <button
+        type="button"
+        class="lens-btn"
+        [class.active]="ui.lens() === 'all'"
+        [attr.aria-pressed]="ui.lens() === 'all'"
+        (click)="setLens('all')"
+      >
+        ALL
+      </button>
+      <button
+        type="button"
+        class="lens-btn"
+        [class.active]="ui.lens() === 'backend'"
+        [attr.aria-pressed]="ui.lens() === 'backend'"
+        (click)="setLens('backend')"
+      >
+        BACKEND
+      </button>
+      <button
+        type="button"
+        class="lens-btn"
+        [class.active]="ui.lens() === 'data'"
+        [attr.aria-pressed]="ui.lens() === 'data'"
+        (click)="setLens('data')"
+      >
+        DATA PIPELINES
+      </button>
+    </div>
+  </div>
+
+  <div class="hero-grid">
+    <div id="hero-copy" class="hero-copy">
       <h1 class="hero-title">
-        <span class="hero-mask"><span class="hero-enter-line" style="--d:60ms">BHANVENDRA</span></span>
-        <span class="hero-mask"><span class="hero-stroke-name hero-enter-line" style="--d:130ms">SINGH</span></span>
+        <span class="hero-title-ink">BHANVENDRA</span>
+        <span class="hero-title-accent">SINGH</span>
       </h1>
 
-      <p class="hero-bio hero-enter" style="--d:200ms">
+      <p class="hero-bio">
         Backend &amp; distributed systems engineer building low-latency Java, Spring Boot, Kafka, and SQL architecture. Open to relocate.
       </p>
 
-      <div class="hero-actions hero-enter" style="--d:260ms">
-        <div class="hero-cta-row">
-          <a href="#demo" class="btn btn-primary">
-            <span>EXPLORE TRACE</span>
-            <app-icon name="arrow_forward" [size]="15" />
-          </a>
-          <a
-            href="resume.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-secondary"
-          >
-            <span>RESUME / PDF</span>
-          </a>
-        </div>
-        <div class="hero-sublinks">
-          <a
-            href="https://github.com/Bhanvendra"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-ghost"
-          >
-            <span>GITHUB</span>
-            <app-icon name="north_east" [size]="14" />
-          </a>
-          <a href="#experience" class="btn btn-ghost">
-            <span>EXPERIENCE</span>
-            <app-icon name="south" [size]="14" />
-          </a>
-        </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-solid" (click)="goSection('trace', $event)">
+          <span>EXPLORE TRACE</span>
+          <app-icon name="east" [size]="15" />
+        </button>
+        <button type="button" class="btn btn-outline" (click)="goSection('experience', $event)">
+          <span>EXPERIENCE</span>
+          <app-icon name="south" [size]="15" />
+        </button>
+        <a
+          href="resume.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-accent-outline"
+        >
+          <span>RESUME PDF</span>
+          <app-icon name="description" [size]="14" />
+        </a>
+        <a
+          href="https://github.com/Bhanvendra"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost"
+        >
+          <span>GITHUB</span>
+          <app-icon name="north_east" [size]="14" />
+        </a>
       </div>
     </div>
 
-    <div class="hero-col-right">
-      <div class="hero-enter hw-mount" style="--d:150ms">
-        <app-hardware-bench />
-      </div>
-      <div class="hero-reg-mark" aria-hidden="true">
-        <span>28.4595° N · 77.0266° E</span>
-        <span class="swiss-crosshair">⌖</span>
+    <div id="hero-bench" class="hero-bench">
+      <div class="bench-card" role="region" aria-label="Claims API latency benchmark">
+        <div class="bench-head">
+          <span class="bench-title">CLAIMS_API_BENCH // REV 2.4</span>
+          <button
+            type="button"
+            class="bench-status-btn"
+            [disabled]="probing()"
+            (click)="probeApi()"
+          >
+            <span class="status-dot ping" aria-hidden="true"></span>
+            <span>{{ statusText() }}</span>
+          </button>
+        </div>
+
+        <div class="bench-switch-row">
+          <span class="bench-mode-lbl" [class.active]="!cached()">UNCACHED</span>
+          <button
+            type="button"
+            role="switch"
+            class="bench-switch"
+            [class.on]="cached()"
+            [attr.aria-checked]="cached()"
+            [attr.aria-label]="cached() ? 'Redis cache enabled. Click to compare uncached scan.' : 'Redis cache disabled. Click to enable Redis cache.'"
+            (click)="toggleBench()"
+          >
+            <span class="bench-switch-knob"></span>
+          </button>
+          <span class="bench-mode-lbl" [class.active]="cached()">REDIS CACHE</span>
+        </div>
+
+        <div class="bench-readout-row">
+          <div class="bench-number-wrap">
+            <span class="bench-number tabular">{{ formattedLatency() }}</span>
+            <span class="bench-unit">ms</span>
+          </div>
+          <div class="bench-delta-col">
+            <span class="bench-baseline tabular">26,140 ms</span>
+            <span class="bench-delta tabular">{{ cached() ? '−96.4% / 27.8×' : 'FULL SCAN' }}</span>
+          </div>
+        </div>
+
+        <div class="bench-bar-track" aria-hidden="true">
+          <div class="bench-bar-fill" [style.transform]="cached() ? 'scaleX(0.08)' : 'scaleX(1)'"></div>
+        </div>
+
+        <div class="bench-spans tabular">
+          <span>CLIENT 42ms</span>
+          <span>CTRL 68ms</span>
+          <span class="bench-span-redis">{{ cached() ? 'REDIS 18ms' : 'REDIS MISS' }}</span>
+          <span>{{ cached() ? 'SQL 0ms' : 'SQL 25,218ms' }}</span>
+          <span>{{ cached() ? 'NET 812ms' : 'NET 808ms' }}</span>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="impact-strip hero-enter" style="--d:310ms" aria-label="Engineering impact highlights">
-    @for (metric of metrics; track metric.label) {
-      <div class="impact-item">
-        <span class="impact-value">{{ metric.value }}</span>
-        <span class="impact-label">{{ metric.label }}</span>
+  <div class="stat-strip" aria-label="Engineering impact highlights">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-cell" [class.is-dimmed]="isStatDimmed(stat.lenses)">
+        <span class="stat-val tabular" [class.accent]="stat.accent">{{ stat.value }}</span>
+        <span class="stat-lbl">{{ stat.label }}</span>
       </div>
     }
   </div>
 </section>
 
-<div class="marquee-strip" aria-label="Core technology stack">
+<div class="marquee-strip" aria-label="Technology stack">
   <div class="marquee-track">
     <div class="marquee-group">
       @for (tech of marqueeItems; track tech) {

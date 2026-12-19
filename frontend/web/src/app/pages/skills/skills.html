@@ -1,0 +1,235 @@
+<div class="page-shell swiss-grid-bg">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a routerLink="/" fragment="skills" class="back-link">
+        <app-icon name="west" [size]="16" />
+        <span>BACK TO SKILLS</span>
+      </a>
+
+      <div class="context-label">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SKILLS &amp; EXPERTISE BREAKDOWN</span>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="header-tool-btn theme-btn"
+          [class.is-dark]="ui.darkMode()"
+          [attr.aria-pressed]="ui.darkMode()"
+          [attr.aria-label]="ui.darkMode() ? 'Toggle light mode' : 'Toggle dark mode'"
+          (click)="ui.toggleTheme()"
+        >
+          <app-icon [name]="ui.darkMode() ? 'light_mode' : 'dark_mode'" [size]="14" />
+          <span class="tool-lbl">{{ ui.darkMode() ? 'LIGHT' : 'DARK' }}</span>
+        </button>
+        <a
+          href="https://github.com/Bhanvendra"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cmd-trigger"
+        >
+          <span>GITHUB</span>
+          <app-icon name="north_east" [size]="13" />
+        </a>
+      </div>
+    </div>
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar" [style.transform]="'scaleX(' + ui.scrollProgress() + ')'"></div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="container section-block">
+      <div class="section-stack">
+        <div class="cs-hero-grid items-end">
+          <div class="cs-hero-copy">
+            <div class="cs-eyebrow">
+              <span class="accent">CAPABILITY MATRIX</span>
+              <span aria-hidden="true">·</span>
+              <span>PRODUCTION DEPTH &amp; PROOF</span>
+            </div>
+            <h1 class="cs-title">Skills &amp; Engineering Depth</h1>
+            <p class="cs-summary">
+              Every technology below is backed by shipped systems—from cutting health-claims API latency by 96% in Spring Boot and MySQL to streaming fault-tolerant events through Kafka and Airflow.
+            </p>
+          </div>
+
+          <div class="scope-card">
+            <span class="scope-lbl">PRIMARY STACK</span>
+            <div class="scope-chips">
+              @for (item of primaryStack; track item) {
+                <span class="scope-chip">{{ item }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-bar-3">
+          <div class="metric-bar-cell">
+            <span class="metric-bar-val accent tabular">{{ countLabel() }}</span>
+            <span class="metric-bar-lbl">INDEXED ACROSS 5 DOMAINS</span>
+          </div>
+          <div class="metric-bar-cell">
+            <span class="metric-bar-val tabular">100+ APIS</span>
+            <span class="metric-bar-lbl">SHIPPED IN PRODUCTION</span>
+          </div>
+          <div class="metric-bar-cell">
+            <span class="metric-bar-val tabular">96.4% CUT</span>
+            <span class="metric-bar-lbl">P95 QUERY &amp; CACHE TUNING</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-block section-border">
+      <div class="section-stack">
+        <div class="skills-filter-bar">
+          <div class="cat-tab-row" role="tablist" aria-label="Filter skills by domain">
+            @for (tab of domainTabs; track tab.id) {
+              <button
+                type="button"
+                role="tab"
+                class="cat-tab"
+                [class.active]="activeDomain() === tab.id"
+                [attr.aria-selected]="activeDomain() === tab.id"
+                (click)="setDomain(tab.id)"
+              >
+                {{ tab.label }}
+              </button>
+            }
+          </div>
+
+          <div class="search-wrap skills-search-wrap">
+            <label for="skill-search" class="sr-only">Filter skills</label>
+            <input
+              id="skill-search"
+              type="search"
+              class="search-input"
+              placeholder="Filter skill (e.g. Redis, Kafka)..."
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+            />
+            @if (searchQuery().trim().length > 0) {
+              <button type="button" class="search-clear" aria-label="Clear skill search" (click)="searchQuery.set('')">
+                <app-icon name="close" [size]="15" />
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="skills-split">
+          <div class="skills-list">
+            @for (skill of filteredSkills(); track skill.id) {
+              <button
+                type="button"
+                class="skill-item-card"
+                [class.selected]="selectedSkill().id === skill.id"
+                (click)="selectSkill(skill)"
+              >
+                <div class="skill-item-meta">
+                  <span class="skill-item-domain">{{ skill.domainLabel }}</span>
+                  <span class="skill-item-tier tabular">{{ skill.tier }} · {{ skill.confidence }}%</span>
+                </div>
+                <div class="skill-item-head">
+                  <h3 class="skill-item-name">{{ skill.name }}</h3>
+                  <span class="skill-item-tag">{{ skill.tag }}</span>
+                </div>
+                <p class="skill-item-proof">{{ skill.proof }}</p>
+              </button>
+            } @empty {
+              <div class="empty-state">
+                <p class="empty-desc">NO MATCHING SKILLS FOR "{{ searchQuery() }}". CLEAR FILTER TO VIEW ALL.</p>
+                <button type="button" class="btn btn-solid btn-sm" (click)="searchQuery.set(''); setDomain('all')">
+                  CLEAR FILTER
+                </button>
+              </div>
+            }
+          </div>
+
+          <aside class="skill-inspector">
+            <div class="skill-insp-head">
+              <span class="skill-item-domain">{{ selectedSkill().domainLabel }}</span>
+              <span class="skill-tier-badge">{{ selectedSkill().tier }}</span>
+            </div>
+
+            <div class="skill-insp-titles">
+              <h2 class="skill-insp-name">{{ selectedSkill().name }}</h2>
+              <p class="skill-insp-scope">{{ selectedSkill().scope }}</p>
+            </div>
+
+            <p class="skill-insp-desc">{{ selectedSkill().proof }}</p>
+
+            <div class="conf-wrap">
+              <div class="conf-head tabular">
+                <span>PRODUCTION CONFIDENCE</span>
+                <span class="conf-pct">{{ selectedSkill().confidence }}%</span>
+              </div>
+              <div class="conf-track">
+                <div class="conf-fill" [style.transform]="'scaleX(' + (selectedSkill().confidence / 100) + ')'"></div>
+              </div>
+            </div>
+
+            <div id="skill-code-panel" class="skill-code-panel">
+              <div class="skill-code-head">
+                <span>PRODUCTION PATTERN</span>
+                <span class="accent">{{ selectedSkill().tag }}</span>
+              </div>
+              <pre class="skill-code-pre"><code>{{ selectedSkill().code }}</code></pre>
+            </div>
+
+            <div class="skill-insp-foot">
+              <a
+                routerLink="/case-study"
+                [queryParams]="{ case: selectedSkill().caseStudyId }"
+                class="btn btn-accent btn-sm"
+              >
+                <span>OPEN CASE STUDY →</span>
+              </a>
+              <span class="skill-insp-hint">CLICK ANY SKILL TO INSPECT</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-block section-border">
+      <div class="edu-grid">
+        <div class="edu-card">
+          <span class="edu-eyebrow accent">EDUCATION · 2020 – 2025</span>
+          <h3 class="edu-title">Jaypee Institute of Information Technology, Noida</h3>
+          <p class="edu-desc">
+            Integrated B.Tech + M.Tech in Electronics and Communication Engineering. Core foundations in Data Structures &amp; Algorithms, OOP, DBMS, Operating Systems, and Distributed Systems.
+          </p>
+        </div>
+        <div class="edu-card">
+          <span class="edu-eyebrow">CERTIFICATIONS &amp; OSS</span>
+          <ul class="cert-list">
+            <li class="cert-item"><span class="cert-sq" aria-hidden="true"></span>Data Structures and Algorithms, Udemy (2023)</li>
+            <li class="cert-item"><span class="cert-sq" aria-hidden="true"></span>Python for Data Science, IBM (2023)</li>
+            <li class="cert-item"><span class="cert-sq" aria-hidden="true"></span>Open Source: Claims Data Pipeline (Kafka → Airflow), API Load Tester, Mock Insurer Simulator</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-eyebrow">OPEN TO BACKEND &amp; DATA ENGINEERING ROLES · GURGAON / RELOCATE</span>
+      <h2 class="footer-display">LET’S BUILD SOMETHING FAST.</h2>
+      <div class="footer-cta-row">
+        <a routerLink="/" class="btn btn-footer-outline">
+          <span>← FULL PORTFOLIO</span>
+        </a>
+        <a href="mailto:Bhanvendra1803@gmail.com" class="btn btn-accent">
+          <span>EMAIL ME</span>
+        </a>
+      </div>
+      <div class="footer-colophon">
+        <span>© 2026 BHANVENDRA SINGH · GURGAON, IN</span>
+        <span>ANGULAR 22 · SPRING BOOT 4</span>
+      </div>
+    </div>
+  </footer>
+</div>

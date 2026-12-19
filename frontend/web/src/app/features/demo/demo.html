@@ -1,4 +1,4 @@
-<section id="demo" class="container section-block" appReveal>
+<section id="trace" class="container section-block section-border">
   <div class="section-stack">
     <div class="section-head-row">
       <div class="section-head">
@@ -8,164 +8,110 @@
         </p>
       </div>
 
-      <div role="tablist" aria-label="Trace view mode" class="segmented-tabs">
-        <button
-          type="button"
-          role="tab"
-          id="tab-trace"
-          [attr.aria-selected]="view() === 'trace'"
-          aria-controls="panel-trace"
-          [attr.tabindex]="view() === 'trace' ? 0 : -1"
-          class="seg-tab"
-          [class.active]="view() === 'trace'"
-          (click)="setView('trace')"
-          (keydown)="onViewKeydown($event)"
-        >
-          <app-icon name="waterfall_chart" [size]="16" />
-          <span>Request Trace</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="tab-diff"
-          [attr.aria-selected]="view() === 'diff'"
-          aria-controls="panel-diff"
-          [attr.tabindex]="view() === 'diff' ? 0 : -1"
-          class="seg-tab"
-          [class.active]="view() === 'diff'"
-          (click)="setView('diff')"
-          (keydown)="onViewKeydown($event)"
-        >
-          <app-icon name="database" [size]="16" />
-          <span>SQL &amp; Redis Diff</span>
-        </button>
-      </div>
-    </div>
-
-    <article class="surface-card specular-card">
-      <div class="demo-toolbar">
-        <div class="demo-actions">
+      <div class="trace-header-controls">
+        <div role="tablist" aria-label="Trace view" class="segmented-tabs">
           <button
+            role="tab"
+            id="tab-trace"
             type="button"
-            class="btn btn-surface btn-sm"
-            [disabled]="busy()"
-            (click)="runMode('uncached')"
+            class="seg-tab"
+            [class.active]="view() === 'trace'"
+            [attr.aria-selected]="view() === 'trace'"
+            [attr.tabindex]="view() === 'trace' ? 0 : -1"
+            (click)="setView('trace')"
+            (keydown)="onViewKeydown($event)"
           >
-            <span style="color: var(--tertiary); display: inline-flex">
-              <app-icon name="hourglass_top" [size]="18" />
-            </span>
-            <span>Run uncached query</span>
+            REQUEST TRACE
           </button>
-
           <button
+            role="tab"
+            id="tab-diff"
             type="button"
-            class="btn btn-primary btn-sm btn-shine"
-            [disabled]="busy()"
-            (click)="runMode('cached')"
+            class="seg-tab"
+            [class.active]="view() === 'diff'"
+            [attr.aria-selected]="view() === 'diff'"
+            [attr.tabindex]="view() === 'diff' ? 0 : -1"
+            (click)="setView('diff')"
+            (keydown)="onViewKeydown($event)"
           >
-            <app-icon name="bolt" [size]="18" />
-            <span>Run with Redis cache</span>
+            SQL &amp; REDIS DIFF
           </button>
         </div>
 
-        <div class="demo-status-wrap">
-          <div class="demo-badges">
-            <span
-              role="status"
-              aria-live="polite"
-              class="status-pill"
-              [class.hit]="!trace().isMiss"
-              [class.miss]="trace().isMiss"
-            >
-              {{ trace().badgeText }}
-            </span>
-            @if (liveComparisonLabel(); as liveLabel) {
-              <span class="live-chip">{{ liveLabel }}</span>
-            }
-          </div>
-          <span class="demo-source-note">{{ sourceNote() }}</span>
+        <a routerLink="/case-study" [queryParams]="{ case: 'claims' }" class="btn btn-accent-outline btn-sm">
+          <span>OPEN DEEP-DIVE →</span>
+        </a>
+      </div>
+    </div>
+
+    <article class="panel-card">
+      <div class="demo-toolbar">
+        <div class="demo-actions">
+          <button type="button" class="btn btn-outline btn-sm" [disabled]="busy()" (click)="runMode('uncached')">
+            <app-icon name="hourglass_top" [size]="15" />
+            <span>RUN UNCACHED QUERY</span>
+          </button>
+          <button type="button" class="btn btn-solid btn-sm" [disabled]="busy()" (click)="runMode('cached')">
+            <app-icon name="bolt" [size]="15" />
+            <span>RUN WITH REDIS CACHE</span>
+          </button>
+        </div>
+
+        <div class="demo-status-col">
+          <span class="trace-status-badge tabular" role="status">{{ trace().badge }}</span>
+          @if (liveComparisonLabel(); as liveLabel) {
+            <span class="live-chip tabular">{{ liveLabel }}</span>
+          }
         </div>
       </div>
 
       @if (view() === 'trace') {
-        <div id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" class="gantt-wrap">
-          <div class="gantt-ruler-row" aria-hidden="true">
-            <div class="gantt-ruler-spacer"></div>
-            <div class="gantt-ruler">
-              @for (tick of trace().rulerTicks; track tick) {
-                <span>{{ tick }}</span>
-              }
-            </div>
-            <div class="gantt-ruler-end">span</div>
-          </div>
-
-          <div class="gantt-body">
-            @for (run of [playheadRun()]; track run) {
-              @if (run > 0) {
-                <div class="gantt-playhead" [class.warn]="trace().isMiss" aria-hidden="true"></div>
-              }
-            }
-
-            @for (bar of trace().bars; track bar.id) {
-              <div class="trace-row">
-                <div class="trace-label">
-                  <span class="trace-label-icon" [class.accent]="bar.accentLabel">
-                    <app-icon [name]="bar.icon" [size]="18" />
-                  </span>
-                  <span>{{ bar.label }}</span>
-                </div>
-                <div class="trace-track gantt-lane">
-                  <div
-                    class="trace-fill gantt-span"
-                    [class.secondary]="bar.fillClass === 'secondary'"
-                    [class.primary]="bar.fillClass === 'primary'"
-                    [class.warn]="bar.fillClass === 'warn'"
-                    [class.skipped]="bar.fillClass === 'skipped'"
-                    [style.left.%]="bar.startPct"
-                    [style.width.%]="bar.widthPct"
-                  ></div>
-                </div>
+        <div id="panel-trace" role="tabpanel" aria-labelledby="tab-trace" class="trace-rows">
+          @for (row of trace().rows; track row.id) {
+            <div class="trace-row">
+              <span class="trace-label" [class.accent]="row.tone === 'primary'">{{ row.label }}</span>
+              <div class="trace-track">
                 <div
-                  class="trace-ms"
-                  [class.accent]="bar.msTone === 'accent'"
-                  [class.warn]="bar.msTone === 'warn'"
-                >
-                  {{ bar.ms }}
-                </div>
+                  class="trace-fill"
+                  [class.primary]="row.tone === 'primary'"
+                  [class.muted]="row.tone === 'muted'"
+                  [style.transform]="'scaleX(' + row.scale + ')'"
+                ></div>
               </div>
-            }
-          </div>
+              <span class="trace-ms tabular" [class.accent]="row.tone === 'primary'">{{ row.ms }}</span>
+            </div>
+          }
 
           <div class="trace-metrics">
-            <div class="metric-item">
-              <span class="metric-label">Measured latency</span>
-              <span class="metric-value" [class.accent]="!trace().isMiss" [class.warn]="trace().isMiss">
-                {{ formattedTotal() }}
-              </span>
+            <div class="trace-metric">
+              <span class="trace-metric-lbl">MEASURED LATENCY</span>
+              <span class="trace-metric-val tabular">{{ formattedTotal() }}</span>
             </div>
-            <div class="metric-item">
-              <span class="metric-label">Speedup vs. baseline</span>
-              <span class="metric-value">{{ trace().speedup }}</span>
+            <div class="trace-metric">
+              <span class="trace-metric-lbl">SPEEDUP VS. BASELINE</span>
+              <span class="trace-metric-val accent tabular">{{ trace().speedup }}</span>
             </div>
-            <div class="metric-item">
-              <span class="metric-label">Query plan</span>
-              <span class="mono-md">{{ trace().plan }}</span>
+            <div class="trace-metric">
+              <span class="trace-metric-lbl">QUERY PLAN</span>
+              <span class="trace-plan">{{ trace().plan }}</span>
             </div>
           </div>
+
+          <p class="trace-source-note">{{ sourceNote() }}</p>
         </div>
       } @else {
         <div id="panel-diff" role="tabpanel" aria-labelledby="tab-diff" class="diff-grid">
-          <div class="diff-panel">
-            <span class="diff-heading warn">Before · 26,140 ms (Full Table Scan)</span>
+          <div class="diff-card before">
+            <span class="diff-head warn">BEFORE · 26,140 ms (Full Table Scan)</span>
             <pre class="diff-code"><code>SELECT * FROM claims_ledger
 WHERE insurer_id = ?
   AND status IN ('OPEN', 'PENDING')
 ORDER BY created_at DESC;
 -- rows examined: 4,820,110</code></pre>
           </div>
-          <div class="diff-panel">
-            <span class="diff-heading accent">After · 940 ms (Composite Index + Redis)</span>
-            <pre class="diff-code bright"><code>CREATE INDEX idx_claims_insurer_status
+          <div class="diff-card after">
+            <span class="diff-head accent">AFTER · 940 ms (Composite Index + Redis)</span>
+            <pre class="diff-code"><code>CREATE INDEX idx_claims_insurer_status
   ON claims_ledger(insurer_id, status, created_at);
 
 &#64;Cacheable(value = "claims", key = "#insurerId")

@@ -1,4 +1,19 @@
-import { bootstrapApplication } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter, withHashLocation, withInMemoryScrolling } from '@angular/router';
 import { App } from './app/app';
-bootstrapApplication(App, { providers: [provideHttpClient()] });
+import { routes } from './app/app.routes';
+
+bootstrapApplication(App, {
+  providers: [
+    provideHttpClient(),
+    provideRouter(
+      routes,
+      withHashLocation(),
+      withInMemoryScrolling({
+        anchorScrolling: 'enabled',
+        scrollPositionRestoration: 'top',
+      }),
+    ),
+  ],
+});

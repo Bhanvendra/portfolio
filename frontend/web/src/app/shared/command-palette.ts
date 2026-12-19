@@ -1,37 +1,39 @@
-import {
-  Component,
-  ElementRef,
-  HostListener,
-  OnDestroy,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, computed, effect, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Icon } from './icon';
 
-export type CommandAction = 'cached' | 'uncached' | 'experience' | 'projects' | 'skills' | 'education' | 'contact' | 'resume';
+export type CommandAction =
+  | 'trace'
+  | 'experience'
+  | 'systems'
+  | 'skills'
+  | 'contact'
+  | 'case-study'
+  | 'skills-page'
+  | 'toggle-theme'
+  | 'toggle-exp'
+  | 'resume';
 
 interface CommandItem {
+  index: string;
   action: CommandAction;
   label: string;
   tag: string;
   keywords: string;
-  tone: 'accent' | 'warn' | 'muted';
+  tone: 'accent' | 'default' | 'muted';
 }
 
 const COMMANDS: CommandItem[] = [
-  { action: 'cached', label: 'Run cached API trace (940 ms)', tag: 'Demo', keywords: 'redis cache fast hit latency demo', tone: 'accent' },
-  { action: 'uncached', label: 'Run uncached baseline (26,140 ms)', tag: 'Demo', keywords: 'slow miss mysql baseline demo', tone: 'warn' },
-  { action: 'experience', label: 'Jump to Experience Roadway', tag: 'Section', keywords: 'cryotrack vitraya jiit career timeline', tone: 'muted' },
-  { action: 'projects', label: 'Jump to Projects & Stack Explorer', tag: 'Section', keywords: 'github repos kafka airflow fastapi django', tone: 'muted' },
-  { action: 'skills', label: 'Jump to Technical Skills', tag: 'Section', keywords: 'java python spring sql docker aws', tone: 'muted' },
-  { action: 'education', label: 'Jump to Education & Certifications', tag: 'Section', keywords: 'jiit noida degree udemy ibm', tone: 'muted' },
-  { action: 'contact', label: 'Jump to Contact', tag: 'Section', keywords: 'email linkedin github hire relocate', tone: 'muted' },
-  { action: 'resume', label: 'Open printable Resume', tag: 'PDF', keywords: 'cv resume download print pdf', tone: 'accent' },
+  { index: '01', action: 'trace', label: '// CLAIMS API TRACE', tag: 'Section', keywords: 'redis cache fast hit latency demo trace', tone: 'default' },
+  { index: '02', action: 'experience', label: '// EXPERIENCE ROADWAY', tag: 'Section', keywords: 'cryotrack vitraya jiit career timeline', tone: 'default' },
+  { index: '03', action: 'systems', label: '// SYSTEMS INDEX', tag: 'Section', keywords: 'github repos kafka airflow fastapi django projects', tone: 'default' },
+  { index: '04', action: 'skills', label: '// CAPABILITIES MATRIX', tag: 'Section', keywords: 'java python spring sql docker aws skills', tone: 'default' },
+  { index: '05', action: 'contact', label: '// CONTACT', tag: 'Section', keywords: 'email linkedin github hire relocate', tone: 'default' },
+  { index: '06', action: 'case-study', label: '// CASE STUDY DEEP-DIVE (PAGE 2)', tag: 'Page', keywords: 'deep dive case study cryotrack kafka pipeline architecture', tone: 'accent' },
+  { index: '07', action: 'skills-page', label: '// SKILLS BREAKDOWN (PAGE 3)', tag: 'Page', keywords: '16 skills proof inspector breakdown depth', tone: 'accent' },
+  { index: '08', action: 'toggle-theme', label: '// TOGGLE DARK / LIGHT MODE', tag: 'Theme', keywords: 'dark light mode theme appearance', tone: 'accent' },
+  { index: '09', action: 'toggle-exp', label: '// TOGGLE EXPERIMENTAL LAYOUT', tag: 'Layout', keywords: 'exp experimental bento grid telemetry', tone: 'accent' },
+  { index: '10', action: 'resume', label: '// OPEN RESUME PDF / PRINT', tag: 'PDF', keywords: 'cv resume download print pdf', tone: 'muted' },
 ];
 
 @Component({
@@ -46,67 +48,51 @@ const COMMANDS: CommandItem[] = [
         aria-labelledby="cmd-title"
         (click)="onBackdropClick($event)"
       >
-        <div #dialogCard class="cmd-card">
+        <div #panelEl class="cmd-card">
           <div class="cmd-head">
-            <div class="cmd-title-wrap">
-              <app-icon name="terminal" [size]="18" />
-              <span id="cmd-title" class="cmd-title">Command Palette</span>
-            </div>
-            <button
-              #closeBtn
-              type="button"
-              class="esc-btn"
-              aria-label="Close command palette"
-              (click)="closed.emit()"
-            >
-              ESC
-            </button>
+            <span id="cmd-title" class="cmd-title">QUICK JUMP</span>
+            <button type="button" class="esc-btn" aria-label="Close command palette" (click)="close()">ESC</button>
           </div>
 
           <div class="cmd-search-wrap">
-            <span class="cmd-search-icon">
-              <app-icon name="search" [size]="16" />
+            <span class="cmd-search-icon" aria-hidden="true">
+              <app-icon name="search" [size]="15" />
             </span>
             <label for="cmd-filter-input" class="sr-only">Filter commands</label>
             <input
               #filterInput
               id="cmd-filter-input"
-              type="search"
+              type="text"
               role="combobox"
-              aria-autocomplete="list"
               aria-expanded="true"
               aria-controls="cmd-listbox"
               [attr.aria-activedescendant]="activeOptionId()"
               class="cmd-search-input"
-              placeholder="Type a command or section..."
+              placeholder="Jump to section, page, or toggle mode..."
+              autocomplete="off"
               [ngModel]="query()"
               (ngModelChange)="onQueryChange($event)"
             />
           </div>
 
-          <div id="cmd-listbox" class="cmd-list" role="listbox" aria-label="Commands">
-            @for (item of filteredCommands(); track item.action; let i = $index) {
+          <div id="cmd-listbox" class="cmd-list" role="listbox" aria-label="Quick jump commands">
+            @for (cmd of filtered(); track cmd.action; let i = $index) {
               <button
                 type="button"
                 role="option"
-                [id]="'cmd-opt-' + item.action"
-                [attr.aria-selected]="selectedIndex() === i"
+                [id]="'cmd-opt-' + i"
+                [attr.aria-selected]="activeIndex() === i"
                 class="cmd-item"
-                [class.selected]="selectedIndex() === i"
-                (mouseenter)="selectedIndex.set(i)"
-                (click)="trigger(item.action)"
+                [class.selected]="activeIndex() === i"
+                [class.accent]="cmd.tone === 'accent'"
+                (mouseenter)="activeIndex.set(i)"
+                (click)="select(cmd.action)"
               >
-                <span class="cmd-item-label">{{ item.label }}</span>
-                <span
-                  class="cmd-item-tag"
-                  [class.accent]="item.tone === 'accent'"
-                  [class.warn]="item.tone === 'warn'"
-                >
-                  {{ item.tag }}
-                </span>
+                <span class="cmd-item-label">{{ cmd.index }} · {{ cmd.label }}</span>
+                <span class="cmd-item-tag">{{ cmd.tag }}</span>
               </button>
             } @empty {
-              <p class="cmd-empty">No commands match "{{ query() }}"</p>
+              <p class="cmd-empty">No matching commands.</p>
             }
           </div>
         </div>
@@ -115,117 +101,98 @@ const COMMANDS: CommandItem[] = [
   `,
 })
 export class CommandPalette implements OnDestroy {
-  readonly open = input(false);
+  readonly open = input.required<boolean>();
   readonly closed = output<void>();
   readonly actionSelected = output<CommandAction>();
 
   readonly query = signal('');
-  readonly selectedIndex = signal(0);
+  readonly activeIndex = signal(0);
 
-  private readonly dialogCard = viewChild<ElementRef<HTMLElement>>('dialogCard');
-  private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+  private readonly panelEl = viewChild<ElementRef<HTMLElement>>('panelEl');
   private readonly filterInput = viewChild<ElementRef<HTMLInputElement>>('filterInput');
-
-  private prevFocus: HTMLElement | null = null;
+  private lastFocused: HTMLElement | null = null;
   private prevBodyOverflow: string | null = null;
-  private shouldRestoreFocus = true;
 
-  readonly filteredCommands = computed(() => {
+  readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
     if (!q) return COMMANDS;
-    return COMMANDS.filter((item) =>
-      `${item.label} ${item.tag} ${item.keywords}`.toLowerCase().includes(q),
-    );
+    return COMMANDS.filter((c) => `${c.label} ${c.tag} ${c.keywords}`.toLowerCase().includes(q));
   });
 
   readonly activeOptionId = computed(() => {
-    const list = this.filteredCommands();
+    const list = this.filtered();
     if (list.length === 0) return null;
-    const item = list[Math.min(this.selectedIndex(), list.length - 1)];
-    return `cmd-opt-${item.action}`;
+    const idx = Math.min(this.activeIndex(), list.length - 1);
+    return `cmd-opt-${idx}`;
   });
 
   constructor() {
     effect(() => {
-      if (this.open()) {
-        this.shouldRestoreFocus = true;
-        this.prevFocus =
-          typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : null;
-        this.lockBodyScroll();
+      const isOpen = this.open();
+      if (isOpen) {
+        this.lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         this.query.set('');
-        this.selectedIndex.set(0);
+        this.activeIndex.set(0);
+        this.lockBodyScroll();
         queueMicrotask(() => this.filterInput()?.nativeElement.focus());
       } else {
         this.unlockBodyScroll();
-        if (this.shouldRestoreFocus) {
-          const target =
-            this.prevFocus && this.prevFocus !== document.body
-              ? this.prevFocus
-              : document.querySelector<HTMLElement>('.cmd-trigger');
-          this.prevFocus = null;
-          queueMicrotask(() => target?.focus());
-        } else {
-          this.prevFocus = null;
+        const prev = this.lastFocused;
+        this.lastFocused = null;
+        if (prev) {
+          queueMicrotask(() => {
+            if (prev.isConnected) prev.focus({ preventScroll: true });
+            else document.querySelector<HTMLButtonElement>('.cmd-trigger')?.focus({ preventScroll: true });
+          });
         }
       }
     });
   }
 
-  onQueryChange(value: string): void {
-    this.query.set(value);
-    this.selectedIndex.set(0);
+  onQueryChange(val: string): void {
+    this.query.set(val);
+    this.activeIndex.set(0);
   }
 
   onBackdropClick(event: MouseEvent): void {
     if (event.target === event.currentTarget) {
-      this.closed.emit();
+      this.close();
     }
   }
 
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     if (!this.open()) return;
-
-    if (event.key === 'Tab') {
-      this.trapFocus(event);
-      return;
-    }
-
-    const list = this.filteredCommands();
     if (event.key === 'Escape') {
       event.preventDefault();
-      this.closed.emit();
-    } else if (event.key === 'ArrowDown' && list.length > 0) {
+      this.close();
+    } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.selectedIndex.update((i) => (i + 1) % list.length);
-    } else if (event.key === 'ArrowUp' && list.length > 0) {
+      const len = this.filtered().length;
+      if (len > 0) this.activeIndex.update((i) => (i + 1) % len);
+    } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      this.selectedIndex.update((i) => (i - 1 + list.length) % list.length);
-    } else if (event.key === 'Enter' && list.length > 0) {
-      if (
-        event.target === this.closeBtn()?.nativeElement ||
-        (event.target instanceof HTMLElement && event.target.classList.contains('cmd-item'))
-      ) {
-        return;
+      const len = this.filtered().length;
+      if (len > 0) this.activeIndex.update((i) => (i - 1 + len) % len);
+    } else if (event.key === 'Enter') {
+      const target = event.target as HTMLElement | null;
+      if (target && target.closest('button')) return;
+      const list = this.filtered();
+      const item = list[this.activeIndex()];
+      if (item) {
+        event.preventDefault();
+        this.select(item.action);
       }
-      event.preventDefault();
-      this.trigger(list[Math.min(this.selectedIndex(), list.length - 1)].action);
+    } else if (event.key === 'Tab') {
+      this.trapFocus(event);
     }
-  }
-
-  trigger(action: CommandAction): void {
-    this.shouldRestoreFocus = false;
-    this.actionSelected.emit(action);
-    this.closed.emit();
   }
 
   private trapFocus(event: KeyboardEvent): void {
-    const card = this.dialogCard()?.nativeElement;
-    if (!card) return;
+    const panel = this.panelEl()?.nativeElement;
+    if (!panel) return;
     const focusables = Array.from(
-      card.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href]'),
+      panel.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])'),
     );
     if (focusables.length === 0) return;
 
@@ -238,6 +205,15 @@ export class CommandPalette implements OnDestroy {
       event.preventDefault();
       first.focus();
     }
+  }
+
+  select(action: CommandAction): void {
+    this.actionSelected.emit(action);
+    this.close();
+  }
+
+  close(): void {
+    this.closed.emit();
   }
 
   private lockBodyScroll(): void {

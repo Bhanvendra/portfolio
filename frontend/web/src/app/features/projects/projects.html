@@ -1,4 +1,4 @@
-<section id="projects" class="container section-block" appReveal>
+<section id="systems" class="container section-block section-border">
   <div class="section-stack">
     <div class="section-head-row">
       <div class="section-head">
@@ -8,186 +8,108 @@
         </p>
       </div>
 
-      <div class="stats-pill" aria-label="Explorer summary">
-        <div class="stat-unit">
-          <span class="stat-num accent">{{ filteredProjects().length }}</span>
-          <span class="stat-label">Matching systems</span>
+      <div class="count-strip" aria-label="Systems count summary">
+        <div class="count-cell">
+          <span class="count-val accent tabular">{{ filteredProjects().length }}</span>
+          <span class="count-lbl">MATCHING SYSTEMS</span>
         </div>
-        <span class="stat-divider" aria-hidden="true"></span>
-        <div class="stat-unit">
-          <span class="stat-num">{{ stackFilters.length }}</span>
-          <span class="stat-label">Core technologies</span>
+        <div class="count-cell">
+          <span class="count-val tabular">12</span>
+          <span class="count-lbl">CORE TECHNOLOGIES</span>
         </div>
       </div>
     </div>
 
-    <div class="filter-panel specular-card">
-      <div class="filter-top-grid">
+    <div class="filter-panel">
+      <div class="filter-top-row">
         <div class="search-wrap">
-          <span class="search-icon">
-            <app-icon name="search" [size]="18" />
-          </span>
-          <label for="explore-search" class="sr-only">Search projects, systems, or technologies</label>
+          <label for="systems-search" class="sr-only">Search systems</label>
           <input
-            #searchInput
-            id="explore-search"
+            id="systems-search"
             type="search"
             class="search-input"
-            placeholder="Search Java, Python, Kafka, Airflow, FastAPI, Django..."
+            placeholder="Search Java, Python, Kafka, Airflow, FastAPI..."
             [ngModel]="searchQuery()"
-            (ngModelChange)="searchQuery.set($event)"
+            (ngModelChange)="onSearchInput($event)"
           />
           @if (searchQuery().trim().length > 0) {
-            <button
-              type="button"
-              class="search-clear"
-              aria-label="Clear search query"
-              (click)="clearSearch()"
-            >
-              <app-icon name="close" [size]="18" />
+            <button type="button" class="search-clear" aria-label="Clear search query" (click)="clearSearch()">
+              <app-icon name="close" [size]="16" />
             </button>
           }
         </div>
 
-        <div class="sort-wrap">
-          <label for="explore-sort" class="sort-label">Sort by</label>
-          <select
-            id="explore-sort"
-            class="sort-select"
-            [ngModel]="sortBy()"
-            (ngModelChange)="sortBy.set($event)"
-          >
-            <option value="impact">Highest Impact</option>
-            <option value="newest">Most Recent</option>
-            <option value="name">Alphabetical (A–Z)</option>
-          </select>
-        </div>
+        <label for="systems-sort" class="sr-only">Sort systems</label>
+        <select
+          id="systems-sort"
+          class="sort-select"
+          [ngModel]="sortBy()"
+          (ngModelChange)="sortBy.set($event)"
+        >
+          <option value="impact">SORT: Highest Impact</option>
+          <option value="alpha">SORT: Alphabetical (A–Z)</option>
+        </select>
 
-        <button type="button" class="btn btn-surface btn-sm" (click)="resetAll()">
-          <app-icon name="restart_alt" [size]="16" />
-          <span>Reset</span>
-        </button>
+        <button type="button" class="btn btn-outline btn-sm" (click)="resetAll()">RESET</button>
       </div>
 
-      <div class="filter-divider-row">
-        <div role="tablist" aria-label="Work category" class="segmented-tabs">
-          @for (cat of categories(); track cat.id; let i = $index) {
-            <button
-              type="button"
-              role="tab"
-              [id]="'cat-tab-' + cat.id"
-              [attr.aria-selected]="activeCategory() === cat.id"
-              [attr.tabindex]="activeCategory() === cat.id ? 0 : -1"
-              class="seg-tab seg-tab-lg"
-              [class.active]="activeCategory() === cat.id"
-              (click)="setCategory(cat.id)"
-              (keydown)="onCategoryKeydown($event, i)"
-            >
-              {{ cat.label }}
-            </button>
-          }
-        </div>
-      </div>
-
-      <div class="stack-filter-row">
-        <span class="stack-filter-label">Stack filter:</span>
-        @for (tech of stackFilters; track tech) {
+      <div class="cat-tab-row" role="tablist" aria-label="System category">
+        @for (cat of categories(); track cat.id) {
           <button
             type="button"
-            class="stack-pill"
-            [class.active]="isStackActive(tech)"
-            [attr.aria-pressed]="isStackActive(tech)"
-            (click)="toggleStack(tech)"
+            role="tab"
+            class="cat-tab"
+            [class.active]="activeCategory() === cat.id"
+            [attr.aria-selected]="activeCategory() === cat.id"
+            (click)="setCategory(cat.id)"
           >
-            {{ tech }}
+            {{ cat.label }}
           </button>
         }
       </div>
     </div>
 
     @if (filteredProjects().length > 0) {
-      <div
-        class="projects-grid"
-        [class.bento-mode]="isBentoLayout()"
-        (pointermove)="onGridPointerMove($event)"
-      >
-        @for (item of filteredProjects(); track item.id) {
+      <div class="systems-grid" [class.exp-grid]="ui.expLayout()">
+        @for (item of filteredProjects(); track item.id; let i = $index; let total = $count) {
           <article
-            class="project-card"
-            [class.bento-wide]="isBentoWide(item)"
-            [class.bento-flagship]="isBentoWide(item) || (isBentoLayout() && item.id === 'cryotrack-ledger')"
+            class="swiss-card system-card"
+            [class.lens-match]="ui.lens() !== 'all' && matchesLens(item.id)"
+            [class.lens-dim]="ui.lens() !== 'all' && !matchesLens(item.id)"
+            [class.exp-span-7]="expSpanClass(i, total) === 'exp-span-7'"
+            [class.exp-span-5]="expSpanClass(i, total) === 'exp-span-5'"
+            [class.exp-span-6]="expSpanClass(i, total) === 'exp-span-6'"
+            [class.exp-span-4]="expSpanClass(i, total) === 'exp-span-4'"
           >
-            <div class="project-card-content">
-              <div class="project-card-top">
-                <div class="project-meta-row">
-                  <span class="project-cat">{{ item.categoryLabel }}</span>
-                  <span class="project-metric">{{ item.metric }}</span>
-                </div>
-                <h3 class="project-title">{{ item.title }}</h3>
-                <span class="project-org">{{ item.org }}</span>
-                <p class="project-summary">{{ item.summary }}</p>
-
-                @if (isBentoLayout() && item.id === 'claims-overhaul') {
-                  <div class="bento-visual" aria-hidden="true">
-                    <div class="bento-bar-row">
-                      <span class="bento-bar-label">Before</span>
-                      <div class="bento-bar-track"><div class="bento-bar-fill warn" style="width: 100%"></div></div>
-                      <span class="bento-bar-ms warn">26,140 ms</span>
-                    </div>
-                    <div class="bento-bar-row">
-                      <span class="bento-bar-label">After</span>
-                      <div class="bento-bar-track"><div class="bento-bar-fill accent" style="width: 3.6%"></div></div>
-                      <span class="bento-bar-ms accent">940 ms (−96%)</span>
-                    </div>
-                  </div>
-                } @else if (isBentoLayout() && item.id === 'claims-data-pipeline') {
-                  <div class="bento-visual bento-flow" aria-hidden="true">
-                    <span class="flow-chip">Kafka</span>
-                    <span class="flow-arrow">→</span>
-                    <span class="flow-chip warn">DLQ Guard</span>
-                    <span class="flow-arrow">→</span>
-                    <span class="flow-chip">Airflow DAG</span>
-                    <span class="flow-arrow">→</span>
-                    <span class="flow-chip accent">PG Marts</span>
-                  </div>
-                } @else if (isBentoLayout() && item.id === 'cryotrack-ledger') {
-                  <div class="bento-visual bento-flow compact" aria-hidden="true">
-                    <span class="flow-chip">Sensor</span>
-                    <span class="flow-arrow">→</span>
-                    <span class="flow-chip">Chaincode</span>
-                    <span class="flow-arrow">→</span>
-                    <span class="flow-chip accent">Fabric</span>
-                  </div>
-                }
+            <div class="system-card-top">
+              <div class="system-meta-row">
+                <span class="system-cat">
+                  @if (ui.expLayout()) {
+                    <span class="system-idx">0{{ i + 1 }} //</span>
+                  }
+                  {{ categoryTag(item) }}
+                </span>
+                <span class="system-badge">{{ item.metric }}</span>
               </div>
+              <h3 class="system-title">{{ item.title }}</h3>
+              <span class="system-org">{{ item.org }}</span>
+              <p class="system-summary">{{ item.summary }}</p>
+            </div>
 
-              <div class="project-card-footer">
-                <span class="project-stack">{{ item.stack.join(' · ') }}</span>
-                <button
-                  type="button"
-                  class="inspect-link"
-                  (click)="openInspector(item, $event)"
-                >
-                  <span>Inspect Architecture</span>
-                  <app-icon name="arrow_forward" [size]="16" />
-                </button>
-              </div>
+            <div class="system-card-foot">
+              <span class="system-stack">{{ item.stack.join(' · ') }}</span>
+              <button type="button" class="inspect-btn" (click)="openInspector(item, $event)">
+                <span>INSPECT ARCHITECTURE →</span>
+              </button>
             </div>
           </article>
         }
       </div>
     } @else {
       <div class="empty-state">
-        <span class="empty-icon">
-          <app-icon name="filter_list_off" [size]="32" />
-        </span>
-        <div>
-          <h3 class="empty-title">No matching systems found</h3>
-          <p class="empty-desc">Try clearing one of the active technology filters or searching a broader keyword.</p>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" (click)="resetAll()">
-          Clear all filters
-        </button>
+        <p class="empty-title">No matching systems found</p>
+        <p class="empty-desc">Try clearing the active search keyword or category filter.</p>
+        <button type="button" class="btn btn-solid btn-sm" (click)="resetAll()">RESET FILTERS</button>
       </div>
     }
   </div>
@@ -195,87 +117,75 @@
 
 @if (inspectedProject(); as project) {
   <div
-    class="modal-backdrop drawer-backdrop"
+    class="modal-backdrop"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="inspect-title"
+    aria-labelledby="arch-title"
     (click)="onModalBackdropClick($event)"
   >
-    <div #modalCard class="drawer-panel">
-      <div class="modal-head">
-        <div class="modal-title-group">
-          <span class="modal-org">{{ project.org }}</span>
-          <h2 id="inspect-title" class="modal-title">{{ project.title }}</h2>
+    <div #modalCard class="arch-modal-card">
+      <div class="arch-modal-head">
+        <div class="arch-modal-titles">
+          <span class="arch-eyebrow">{{ project.org }} · {{ project.metric }}</span>
+          <h3 id="arch-title" class="arch-title">{{ project.title }}</h3>
         </div>
         <button
           #closeModalBtn
           type="button"
           class="esc-btn"
-          aria-label="Close architecture inspector"
+          aria-label="Close architecture modal"
           (click)="closeInspector()"
         >
-          ESC
+          CLOSE [ESC]
         </button>
       </div>
 
-      <div class="drawer-body">
-        <p class="section-desc">{{ project.summary }}</p>
+      <p class="arch-desc">{{ project.summary }}</p>
 
-        <div class="drawer-section">
-          <span class="metric-label">Impact Snapshot</span>
-          <span class="drawer-metric">{{ project.metric }}</span>
-        </div>
-
-        <div class="drawer-section">
-          <span class="metric-label">System Pipeline</span>
-          <div class="pipeline-box">
-            @for (step of project.pipeline; track $index; let last = $last) {
-              <span>{{ step }}</span>
-              @if (!last) {
-                <app-icon name="arrow_forward" [size]="14" />
-              }
-            }
-          </div>
-        </div>
-
-        <div class="drawer-section">
-          <span class="metric-label">Key Engineering Highlights</span>
-          <div class="highlight-list">
-            @for (bullet of project.highlights; track bullet) {
-              <div class="highlight-item">
-                <span class="highlight-icon">
-                  <app-icon name="check_circle" [size]="18" />
-                </span>
-                <span>{{ bullet }}</span>
-              </div>
-            }
-          </div>
-        </div>
-
-        <div class="drawer-section">
-          <span class="metric-label">Tech Stack</span>
-          <div class="modal-stack-list">
-            @for (tech of project.stack; track tech) {
-              <span class="modal-stack-chip">{{ tech }}</span>
-            }
-          </div>
-        </div>
+      <div class="arch-pipeline">
+        @for (step of project.pipeline; track $index; let last = $last) {
+          <span class="arch-pipe-chip">{{ step }}</span>
+          @if (!last) {
+            <span class="arch-pipe-arrow" aria-hidden="true">→</span>
+          }
+        }
       </div>
 
-      <div class="drawer-foot">
-        <a
-          class="btn btn-primary btn-sm btn-shine"
-          [href]="project.ctaHref"
-          [attr.target]="isExternal(project.ctaHref) ? '_blank' : null"
-          [attr.rel]="isExternal(project.ctaHref) ? 'noopener noreferrer' : null"
-          (click)="onCtaClick(project.ctaHref)"
-        >
-          <span>{{ project.ctaLabel }}</span>
-          <app-icon name="arrow_forward" [size]="16" />
-        </a>
-        <button type="button" class="btn btn-surface btn-sm" (click)="closeInspector()">
-          Close
-        </button>
+      <div class="arch-stack-row">
+        @for (tech of project.stack; track tech) {
+          <span class="arch-stack-chip">{{ tech }}</span>
+        }
+      </div>
+
+      <div class="arch-modal-foot">
+        <div class="arch-probe-wrap">
+          <button type="button" class="btn btn-outline btn-sm" (click)="runHealthCheck()">
+            RUN HEALTH CHECK
+          </button>
+          <span class="arch-probe-status tabular" [class.ok]="probeOk()">{{ probeStatus() }}</span>
+        </div>
+
+        <div class="arch-cta-wrap">
+          @if (deepDiveId(project.id); as csId) {
+            <a
+              routerLink="/case-study"
+              [queryParams]="{ case: csId }"
+              class="btn btn-accent btn-sm"
+              (click)="closeInspector(false)"
+            >
+              <span>OPEN CASE STUDY →</span>
+            </a>
+          } @else if (project.ctaHref.startsWith('http')) {
+            <a
+              [href]="project.ctaHref"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-accent btn-sm"
+            >
+              <span>GITHUB ↗</span>
+            </a>
+          }
+        </div>
       </div>
     </div>
   </div>

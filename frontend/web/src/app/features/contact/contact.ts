@@ -1,12 +1,9 @@
 import { Component, OnDestroy, signal } from '@angular/core';
-import { Icon } from '../../shared/icon';
-import { Reveal } from '../../shared/reveal';
 
 const EMAIL = 'Bhanvendra1803@gmail.com';
 
 @Component({
   selector: 'app-contact',
-  imports: [Reveal, Icon],
   templateUrl: './contact.html',
 })
 export class Contact implements OnDestroy {

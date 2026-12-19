@@ -1,0 +1,262 @@
+<div class="page-shell swiss-grid-bg">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a routerLink="/" fragment="systems" class="back-link">
+        <app-icon name="west" [size]="16" />
+        <span>BACK TO SYSTEMS</span>
+      </a>
+
+      <div class="context-label">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>CASE STUDY DEEP-DIVE</span>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="header-tool-btn theme-btn"
+          [class.is-dark]="ui.darkMode()"
+          [attr.aria-pressed]="ui.darkMode()"
+          [attr.aria-label]="ui.darkMode() ? 'Toggle light mode' : 'Toggle dark mode'"
+          (click)="ui.toggleTheme()"
+        >
+          <app-icon [name]="ui.darkMode() ? 'light_mode' : 'dark_mode'" [size]="14" />
+          <span class="tool-lbl">{{ ui.darkMode() ? 'LIGHT' : 'DARK' }}</span>
+        </button>
+        <a
+          href="https://github.com/Bhanvendra"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cmd-trigger"
+        >
+          <span>GITHUB</span>
+          <app-icon name="north_east" [size]="13" />
+        </a>
+      </div>
+    </div>
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar" [style.transform]="'scaleX(' + ui.scrollProgress() + ')'"></div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="container section-block">
+      <div class="section-stack">
+        <div class="cs-tab-row" role="tablist" aria-label="Select case study">
+          @for (item of studies; track item.id) {
+            <button
+              type="button"
+              role="tab"
+              class="cat-tab"
+              [class.active]="activeId() === item.id"
+              [attr.aria-selected]="activeId() === item.id"
+              (click)="selectStudy(item.id)"
+            >
+              {{ item.tabLabel }}
+            </button>
+          }
+        </div>
+
+        <div class="cs-hero-grid">
+          <div class="cs-hero-copy">
+            <div class="cs-eyebrow">
+              <span class="accent">{{ study().org }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ study().role }}</span>
+            </div>
+            <h1 class="cs-title">{{ study().title }}</h1>
+            <p class="cs-summary">{{ study().summary }}</p>
+          </div>
+
+          <div class="scope-card">
+            <span class="scope-lbl">STACK &amp; SCOPE</span>
+            <div class="scope-chips">
+              @for (s of study().stack; track s) {
+                <span class="scope-chip">{{ s }}</span>
+              }
+            </div>
+            <div class="scope-foot">
+              <span class="scope-key">{{ study().scopeLabel }}</span>
+              <span class="scope-val">{{ study().scope }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-bar-3">
+          @for (m of study().metrics; track m[1]; let first = $first) {
+            <div class="metric-bar-cell">
+              <span class="metric-bar-val tabular" [class.accent]="first">{{ m[0] }}</span>
+              <span class="metric-bar-lbl">{{ m[1] }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-block section-border">
+      <div class="section-stack">
+        <div class="section-head-row">
+          <div class="section-head">
+            <h2 class="section-title"><span class="prompt-prefix" aria-hidden="true">//</span>INTERACTIVE ARCHITECTURE FLOW</h2>
+            <p class="section-desc">
+              Fire a live request to watch the packet traverse each hop and stream structured telemetry, or click any node to inspect its code.
+            </p>
+          </div>
+
+          <div class="demo-actions">
+            <button type="button" class="btn btn-solid btn-sm" (click)="firePacket(true)">
+              <app-icon name="bolt" [size]="15" />
+              <span>{{ study().cachedBtnLabel }}</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" (click)="firePacket(false)">
+              <app-icon name="hourglass_top" [size]="15" />
+              <span>{{ study().uncachedBtnLabel }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="packet-bar">
+          <span class="packet-bar-lbl">PACKET TRACE</span>
+          <div class="packet-track">
+            <div class="packet-fill" [style.transform]="'scaleX(' + packetFill() + ')'"></div>
+          </div>
+          <span class="packet-status tabular">{{ packetStatus() }}</span>
+        </div>
+
+        <div class="arch-nodes-grid">
+          @for (node of study().nodes; track $index; let idx = $index) {
+            <button
+              type="button"
+              class="arch-node-btn"
+              [class.active]="activeNodeIdx() === idx"
+              (click)="selectNode(idx)"
+            >
+              <div class="arch-node-head" [class.accent]="node.accent && activeNodeIdx() !== idx">
+                <span>NODE 0{{ idx + 1 }}</span>
+                <app-icon [name]="node.icon" [size]="16" />
+              </div>
+              <span class="arch-node-title">{{ node.shortLabel }}</span>
+              <span class="arch-node-sub" [class.accent]="node.accent && activeNodeIdx() !== idx">{{ node.subtitle }}</span>
+            </button>
+          }
+        </div>
+
+        <div id="live-log-panel" class="log-panel">
+          <div class="log-panel-head">
+            <span class="log-panel-tag">LIVE TELEMETRY // STRUCTURED LOG TAIL</span>
+            <span class="log-timing tabular">{{ timingHeader() }}</span>
+          </div>
+          <pre class="log-output tabular"><code>{{ logOutput() }}</code></pre>
+        </div>
+
+        <div class="node-inspector">
+          <div class="inspector-left">
+            <span class="inspector-badge">{{ activeNode().badge }}</span>
+            <h3 class="inspector-title">{{ activeNode().title }}</h3>
+            <div class="inspector-diff-box before">
+              <span class="insp-diff-lbl warn">BOTTLENECK BEFORE</span>
+              <p>{{ activeNode().before }}</p>
+            </div>
+            <div class="inspector-diff-box after">
+              <span class="insp-diff-lbl accent">FIX APPLIED</span>
+              <p>{{ activeNode().after }}</p>
+            </div>
+          </div>
+
+          <div class="inspector-code-card">
+            <span class="insp-code-lbl">IMPLEMENTATION SNIPPET</span>
+            <pre class="insp-code"><code>{{ activeNode().code }}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-block section-border">
+      <div class="section-stack">
+        <div class="section-head-row">
+          <div class="section-head">
+            <h2 class="section-title"><span class="prompt-prefix" aria-hidden="true">//</span>LOAD TELEMETRY &amp; DIFF</h2>
+            <p class="section-desc">Compare p95 latency and DB CPU utilization across simulated concurrency tiers.</p>
+          </div>
+
+          <div class="segmented-tabs" role="tablist" aria-label="Concurrency tier">
+            @for (tier of study().rpsTiers; track tier.rps) {
+              <button
+                type="button"
+                role="tab"
+                class="seg-tab"
+                [class.active]="activeRps() === tier.rps"
+                [attr.aria-selected]="activeRps() === tier.rps"
+                (click)="selectRps(tier.rps)"
+              >
+                {{ tier.rps }} RPS
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="rps-grid">
+          <div class="rps-card">
+            <div class="rps-card-head">
+              <span class="warn">{{ study().beforeTitle }}</span>
+              <span class="tabular">{{ activeRpsTier().beforeLatency }}</span>
+            </div>
+            <div class="rps-bar-track">
+              <div class="rps-bar-fill warn" [style.transform]="'scaleX(' + activeRpsTier().beforeBar + ')'"></div>
+            </div>
+            <div class="rps-cpu-row tabular">
+              <span>MYSQL / WORKER CPU</span>
+              <span>{{ activeRpsTier().beforeCpu }}</span>
+            </div>
+          </div>
+
+          <div class="rps-card after">
+            <div class="rps-card-head">
+              <span class="accent">{{ study().afterTitle }}</span>
+              <span class="accent tabular">{{ activeRpsTier().afterLatency }}</span>
+            </div>
+            <div class="rps-bar-track">
+              <div class="rps-bar-fill accent" [style.transform]="'scaleX(' + activeRpsTier().afterBar + ')'"></div>
+            </div>
+            <div class="rps-cpu-row tabular">
+              <span>MYSQL / WORKER CPU</span>
+              <span>{{ activeRpsTier().afterCpu }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="edu-grid">
+          <div class="edu-card">
+            <span class="edu-eyebrow accent">TRADE-OFF DECISION</span>
+            <h3 class="edu-title">{{ study().tradeoffTitle }}</h3>
+            <p class="edu-desc">{{ study().tradeoffBody }}</p>
+          </div>
+          <div class="edu-card">
+            <span class="edu-eyebrow">{{ study().consistencyLabel }}</span>
+            <h3 class="edu-title">{{ study().consistencyTitle }}</h3>
+            <p class="edu-desc">{{ study().consistencyBody }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-eyebrow">OPEN TO BACKEND &amp; DATA ENGINEERING ROLES · GURGAON / RELOCATE</span>
+      <h2 class="footer-display">LET’S BUILD SOMETHING FAST.</h2>
+      <div class="footer-cta-row">
+        <a routerLink="/" class="btn btn-footer-outline">
+          <span>← FULL PORTFOLIO</span>
+        </a>
+        <a href="mailto:Bhanvendra1803@gmail.com" class="btn btn-accent">
+          <span>EMAIL ME</span>
+        </a>
+      </div>
+      <div class="footer-colophon">
+        <span>© 2026 BHANVENDRA SINGH · GURGAON, IN</span>
+        <span>CASE STUDY DEEP-DIVE</span>
+      </div>
+    </div>
+  </footer>
+</div>
